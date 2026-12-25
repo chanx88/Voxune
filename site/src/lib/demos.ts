@@ -5,7 +5,7 @@ export type DemoClip = {
   voice: string
   /** 原唱人声（同一段），放到 site/public/demos/ 下 */
   before: string
-  /** Voxril 转换后的成品，必须与 before 是同一段、同一调、同一响度 */
+  /** Voxune 转换后的成品，必须与 before 是同一段、同一调、同一响度 */
   after: string
 }
 

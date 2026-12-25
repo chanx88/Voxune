@@ -2,7 +2,7 @@
  * 安装包分发：以 Cloudflare R2 镜像为主下载源，GitHub Releases 兜底。
  *
  * CI 的 r2-sync job（见 .github/workflows/release*.yml）把 release 产物按同名原样
- * 传到 https://dl.cosvast.cn/voxril/<tag>/，所以只要拿到版本号就能拼出直链，不需要在
+ * 传到 https://dl.cosvast.cn/voxune/<tag>/，所以只要拿到版本号就能拼出直链，不需要在
  * 浏览器里列目录。版本号优先取自 GitHub API（自带 CORS、带文件大小）；API 限流或不可达
  * 时，退回读 R2 根目录的 latest-*.json「最新」指针。两条路都失败就交还给界面层的
  * 「前往 Releases」链接，不给用户一个点下去 404 的死按钮。
@@ -14,8 +14,8 @@ export const REPO_URL = `https://github.com/${REPO}`
 export const RELEASES_URL = `${REPO_URL}/releases`
 export const LATEST_RELEASE_URL = `${RELEASES_URL}/latest`
 
-/** R2 公开桶前缀，必须与 r2-sync job 里的 R2_PUBLIC_BASE + /voxril/ 一致 */
-export const R2_BASE = 'https://dl.cosvast.cn/voxril'
+/** R2 公开桶前缀，必须与 r2-sync job 里的 R2_PUBLIC_BASE + /voxune/ 一致 */
+export const R2_BASE = 'https://dl.cosvast.cn/voxune'
 
 const LATEST_API = `https://api.github.com/repos/${REPO}/releases/latest`
 const FETCH_TIMEOUT = 8000
@@ -55,7 +55,7 @@ interface UpdaterManifest {
   version?: string
 }
 
-/** R2 镜像按 tag 分目录（不可变版本档案）：https://dl.cosvast.cn/voxril/v0.4.16/<文件> */
+/** R2 镜像按 tag 分目录（不可变版本档案）：https://dl.cosvast.cn/voxune/v0.4.16/<文件> */
 const r2Url = (tag: string, name: string) => `${R2_BASE}/${tag}/${encodeURIComponent(name)}`
 const githubUrl = (tag: string, name: string) =>
   `${RELEASES_URL}/download/${tag}/${encodeURIComponent(name)}`
@@ -134,7 +134,7 @@ async function fromR2(): Promise<LatestRelease | null> {
   const version = pickNewest([mac?.version, win?.version])
   if (!version) return null
   const tag = `v${version}`
-  const names = [`Voxril_${version}_aarch64.dmg`, `Voxril_${version}_x64-setup.exe`]
+  const names = [`Voxune_${version}_aarch64.dmg`, `Voxune_${version}_x64-setup.exe`]
   return {
     version,
     tag,

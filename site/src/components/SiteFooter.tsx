@@ -12,7 +12,7 @@ export function SiteFooter() {
           <div className="max-w-xs">
             <div className="flex items-center gap-2.5">
               <VoxMark size={26} />
-              <span className="text-lg font-semibold tracking-tight text-ink-primary">Voxril</span>
+              <span className="text-lg font-semibold tracking-tight text-ink-primary">Voxune</span>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-ink-secondary">{t.footer.tagline}</p>
             <a

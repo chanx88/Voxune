@@ -12,7 +12,7 @@ export type Lang = 'zh' | 'en'
 
 const zh = {
   meta: {
-    title: 'Voxril — 用自己的声音，离线翻唱任何一首歌',
+    title: 'Voxune — 用自己的声音，离线翻唱任何一首歌',
   },
   nav: {
     features: '功能',
@@ -26,12 +26,12 @@ const zh = {
     badge: '本地运行 · 不上传 · 无需账号',
     titleTop: '用你自己的声音',
     titleAccent: '翻唱任何一首歌',
-    desc: '选一个音色，选一首歌，点一下。Voxril 自动拆出人声、换成你的音色、再贴回伴奏，导出一首完整的翻唱 —— 全程在你自己电脑上完成。',
-    primary: '下载 Voxril',
+    desc: '选一个音色，选一首歌，点一下。Voxune 自动拆出人声、换成你的音色、再贴回伴奏，导出一首完整的翻唱 —— 全程在你自己电脑上完成。',
+    primary: '下载 Voxune',
     secondary: '在 GitHub 上查看',
     meta: 'macOS 14+ · Windows 10/11 · 8 GB 内存起',
     caption: '一键翻唱：分离 → 转换 → 合成，一次跑完',
-    shotAlt: 'Voxril 一键翻唱界面截图',
+    shotAlt: 'Voxune 一键翻唱界面截图',
   },
   trust: [
     { title: '完全本地', desc: '音频与音色不出本机' },
@@ -49,21 +49,21 @@ const zh = {
         title: '拆开歌曲',
         desc: 'BS-RoFormer 把一首歌拆成人声与伴奏，两份结果都留在你的工作区里。',
         image: '/screenshots/vocal-separation.jpg',
-        alt: 'Voxril 人声分离界面',
+        alt: 'Voxune 人声分离界面',
       },
       {
         n: '02',
         title: '换成你的声音',
         desc: 'RVC v2 用 HuBERT 内容特征与 F0 音高，把歌声换成你训练或导入的音色。',
         image: '/screenshots/voice-conversion.jpg',
-        alt: 'Voxril 语音转换界面',
+        alt: 'Voxune 语音转换界面',
       },
       {
         n: '03',
         title: '贴回伴奏',
         desc: '自动对齐采样率与声道，混音后导出成品 wav，直接进入成品库。',
         image: '/screenshots/one-click-cover.jpg',
-        alt: 'Voxril 一键翻唱成品',
+        alt: 'Voxune 一键翻唱成品',
       },
     ],
   },
@@ -103,7 +103,7 @@ const zh = {
     title: '同样的 RVC 内核，换一种用法',
     desc: '云端变声服务的收费、上传与手动拼轨，在这里都不再是前提。',
     cloudLabel: '常见的云端方案',
-    voxrilLabel: 'Voxril',
+    voxuneLabel: 'Voxune',
     rows: [
       {
         pain: '按月收费，音频还要上传到别人的服务器',
@@ -124,7 +124,7 @@ const zh = {
     title: '同一段人声，换个音色',
     desc: '每组都是同一段原曲人声。点一下切换，就能听到换成另一个音色后的差别。',
     before: '原唱',
-    after: 'Voxril',
+    after: 'Voxune',
     play: '播放',
     pause: '暂停',
     voiceLabel: '目标音色',
@@ -151,7 +151,7 @@ const zh = {
     desc: '更细的选项说明与训练教程在 GitHub 的 README 里。',
     items: [
       {
-        q: 'Voxril 免费吗？',
+        q: 'Voxune 免费吗？',
         a: '是的，采用 Apache License 2.0 开源许可，个人与商业用途都免费。上游 RVC 组件保留其 MIT 许可。',
       },
       {
@@ -172,7 +172,7 @@ const zh = {
       },
       {
         q: '和 RVC WebUI 有什么区别？',
-        a: '转换内核相同，都是 RVC v2。Voxril 把它包成原生应用：一键分离 → 转换 → 混音、模型管理、成品库，而不是浏览器里的 Gradio 加一堆脚本和手写 ffmpeg。',
+        a: '转换内核相同，都是 RVC v2。Voxune 把它包成原生应用：一键分离 → 转换 → 混音、模型管理、成品库，而不是浏览器里的 Gradio 加一堆脚本和手写 ffmpeg。',
       },
       {
         q: '训练好的音色能备份或迁移吗？',
@@ -188,13 +188,13 @@ const zh = {
       },
       {
         q: 'macOS 提示「已损坏」或「无法验证开发者」怎么办？',
-        a: '目前 DMG 未签名。执行一次 xattr -dr com.apple.quarantine /Applications/Voxril.app，之后正常打开即可。',
+        a: '目前 DMG 未签名。执行一次 xattr -dr com.apple.quarantine /Applications/Voxune.app，之后正常打开即可。',
       },
     ],
   },
   download: {
     eyebrow: '下载',
-    title: '把 Voxril 装到你的电脑上',
+    title: '把 Voxune 装到你的电脑上',
     desc: '安装包由 Cloudflare R2 镜像分发（国内直连更快），并保留 GitHub Releases 备用直链，按钮永远指向最新一版。',
     recommended: '推荐',
     macTitle: 'macOS',
@@ -211,12 +211,12 @@ const zh = {
     versionLabel: '最新版本',
     allFiles: '全部版本与 SHA256',
     unsigned:
-      'macOS 版暂未签名。首次打开若提示「已损坏」或「无法验证开发者」，执行一次 xattr -dr com.apple.quarantine /Applications/Voxril.app 即可。',
+      'macOS 版暂未签名。首次打开若提示「已损坏」或「无法验证开发者」，执行一次 xattr -dr com.apple.quarantine /Applications/Voxune.app 即可。',
     installNote: '首次启动会联网安装依赖并下载约 1 GB 基础模型，之后完全离线。',
   },
   closing: {
     title: '歌曲已经在硬盘里了',
-    desc: '剩下的三步交给 Voxril：拆人声、换音色、贴回伴奏。',
+    desc: '剩下的三步交给 Voxune：拆人声、换音色、贴回伴奏。',
     star: '给个 Star',
   },
   footer: {
@@ -252,7 +252,7 @@ const zh = {
         ],
       },
     ],
-    copyright: '© 2026 Voxril. 软件许可仅覆盖程序本身，不授予歌曲或声音的任何权利。',
+    copyright: '© 2026 Voxune. 软件许可仅覆盖程序本身，不授予歌曲或声音的任何权利。',
   },
   a11y: {
     switchLang: 'Switch to English',
@@ -264,7 +264,7 @@ export type Copy = typeof zh
 
 const en: Copy = {
   meta: {
-    title: 'Voxril — Turn any song into a cover in your own voice',
+    title: 'Voxune — Turn any song into a cover in your own voice',
   },
   nav: {
     features: 'Features',
@@ -278,12 +278,12 @@ const en: Copy = {
     badge: 'Runs locally · No upload · No account',
     titleTop: 'Turn any song into a cover',
     titleAccent: 'in your own voice',
-    desc: 'Pick a voice, pick a song, click once. Voxril splits the track, swaps the vocals for your voice and puts it back together as a finished cover — all on your own computer.',
-    primary: 'Download Voxril',
+    desc: 'Pick a voice, pick a song, click once. Voxune splits the track, swaps the vocals for your voice and puts it back together as a finished cover — all on your own computer.',
+    primary: 'Download Voxune',
     secondary: 'View on GitHub',
     meta: 'macOS 14+ · Windows 10/11 · 8 GB RAM',
     caption: 'One-click cover: separate → convert → merge, in a single run',
-    shotAlt: 'Voxril one-click cover screen',
+    shotAlt: 'Voxune one-click cover screen',
   },
   trust: [
     { title: 'Fully local', desc: 'Audio and voices never leave your machine' },
@@ -301,21 +301,21 @@ const en: Copy = {
         title: 'Split the song',
         desc: 'BS-RoFormer separates the track into vocals and instrumental, both kept in your workspace.',
         image: '/screenshots/vocal-separation.jpg',
-        alt: 'Voxril vocal separation screen',
+        alt: 'Voxune vocal separation screen',
       },
       {
         n: '02',
         title: 'Swap the voice',
         desc: 'RVC v2 uses HuBERT content features and F0 pitch to sing in a voice you trained or imported.',
         image: '/screenshots/voice-conversion.jpg',
-        alt: 'Voxril voice conversion screen',
+        alt: 'Voxune voice conversion screen',
       },
       {
         n: '03',
         title: 'Put it back on the music',
         desc: 'Sample rates and channels are aligned automatically; the merged wav lands in your output library.',
         image: '/screenshots/one-click-cover.jpg',
-        alt: 'Voxril finished cover screen',
+        alt: 'Voxune finished cover screen',
       },
     ],
   },
@@ -355,7 +355,7 @@ const en: Copy = {
     title: 'The same RVC core, used differently',
     desc: 'Subscription fees, uploads and manual track assembly stop being prerequisites.',
     cloudLabel: 'Typical cloud service',
-    voxrilLabel: 'Voxril',
+    voxuneLabel: 'Voxune',
     rows: [
       {
         pain: 'Monthly fees, and your audio is uploaded to someone else’s server',
@@ -376,7 +376,7 @@ const en: Copy = {
     title: 'Same take, different voice',
     desc: 'Every card is the same stretch of the original vocal. Flip the switch to hear it in a different voice.',
     before: 'Original',
-    after: 'Voxril',
+    after: 'Voxune',
     play: 'Play',
     pause: 'Pause',
     voiceLabel: 'Target voice',
@@ -403,8 +403,8 @@ const en: Copy = {
     desc: 'Option-by-option reference and the training guide are in the GitHub README.',
     items: [
       {
-        q: 'Is Voxril free?',
-        a: 'Yes — Voxril is open source under the Apache License 2.0, free for personal and commercial use. Upstream RVC components keep their MIT license.',
+        q: 'Is Voxune free?',
+        a: 'Yes — Voxune is open source under the Apache License 2.0, free for personal and commercial use. Upstream RVC components keep their MIT license.',
       },
       {
         q: 'Does it upload my audio or voice model?',
@@ -424,7 +424,7 @@ const en: Copy = {
       },
       {
         q: 'How is this different from RVC WebUI?',
-        a: 'Same RVC v2 conversion core. Voxril wraps it in a native app: one-click separate → convert → merge, a model manager, and an output library — instead of a Gradio page stitched together with scripts and manual ffmpeg.',
+        a: 'Same RVC v2 conversion core. Voxune wraps it in a native app: one-click separate → convert → merge, a model manager, and an output library — instead of a Gradio page stitched together with scripts and manual ffmpeg.',
       },
       {
         q: 'Can I back up or move my trained voice?',
@@ -440,13 +440,13 @@ const en: Copy = {
       },
       {
         q: 'macOS says the app is damaged or can’t be verified.',
-        a: 'The DMG is currently unsigned. Run xattr -dr com.apple.quarantine /Applications/Voxril.app once, then open it normally.',
+        a: 'The DMG is currently unsigned. Run xattr -dr com.apple.quarantine /Applications/Voxune.app once, then open it normally.',
       },
     ],
   },
   download: {
     eyebrow: 'Download',
-    title: 'Get Voxril on your computer',
+    title: 'Get Voxune on your computer',
     desc: 'Installers are mirrored on Cloudflare R2 for fast direct downloads, with GitHub Releases kept as a fallback — the buttons always point at the latest build.',
     recommended: 'Recommended',
     macTitle: 'macOS',
@@ -463,12 +463,12 @@ const en: Copy = {
     versionLabel: 'Latest version',
     allFiles: 'All versions & SHA256',
     unsigned:
-      'The macOS build is currently unsigned. If macOS says the app is damaged or can’t be verified, run xattr -dr com.apple.quarantine /Applications/Voxril.app once.',
+      'The macOS build is currently unsigned. If macOS says the app is damaged or can’t be verified, run xattr -dr com.apple.quarantine /Applications/Voxune.app once.',
     installNote: 'The first launch installs dependencies and downloads ~1 GB of base models; after that it runs fully offline.',
   },
   closing: {
     title: 'The song is already on your disk',
-    desc: 'Let Voxril handle the remaining three steps: separate, convert, merge.',
+    desc: 'Let Voxune handle the remaining three steps: separate, convert, merge.',
     star: 'Star on GitHub',
   },
   footer: {
@@ -505,7 +505,7 @@ const en: Copy = {
       },
     ],
     copyright:
-      '© 2026 Voxril. The software license covers the app only and grants no rights to any song or voice.',
+      '© 2026 Voxune. The software license covers the app only and grants no rights to any song or voice.',
   },
   a11y: {
     switchLang: '切换到中文',
@@ -515,7 +515,7 @@ const en: Copy = {
 
 export const copy: Record<Lang, Copy> = { zh, en }
 
-const STORAGE_KEY = 'voxril-site-lang'
+const STORAGE_KEY = 'voxune-site-lang'
 
 function initialLang(): Lang {
   if (typeof window === 'undefined') return 'zh'

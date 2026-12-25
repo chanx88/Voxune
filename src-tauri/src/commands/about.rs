@@ -121,7 +121,7 @@ pub async fn get_app_info(app: AppHandle, state: State<'_, AppState>) -> Result<
     let workspace_root = state.workspace_root.read().await.to_string_lossy().to_string();
 
     Ok(AppInfo {
-        app_name: if app_name.is_empty() { "Voxril".to_string() } else { app_name },
+        app_name: if app_name.is_empty() { "Voxune".to_string() } else { app_name },
         version,
         identifier: app.config().identifier.clone(),
         license: "Apache License 2.0".to_string(),

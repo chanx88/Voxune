@@ -350,7 +350,7 @@ mod tests {
 
     #[test]
     fn unique_name_avoids_existing_files() {
-        let dir = std::env::temp_dir().join(format!("voxril-import-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("voxune-import-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         std::fs::write(dir.join("take.wav"), b"x").unwrap();
 

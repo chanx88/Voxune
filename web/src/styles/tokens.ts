@@ -77,7 +77,7 @@ export const color = {
   // Text
   textPrimary:    palette.neutral50,
   textSecondary:  palette.neutral400,
-  textTertiary:   palette.neutral500,
+  textTertiary:   '#8290a6',
   textDisabled:   palette.neutral600,
   textInverse:    palette.neutral900,
 
@@ -187,150 +187,244 @@ export const layout = {
 
 // ─── Ant Design Theme Tokens ─────────────────────────────────────────────────
 
-export const antdTokens = {
-  colorPrimary:       color.primary,
-  colorLink:          palette.violet400,
-  colorSuccess:       color.success,
-  colorWarning:       color.warning,
-  colorError:         color.error,
-  colorInfo:          color.info,
+export interface ThemePalette {
+  primary: string
+  primaryHover: string
+  primaryActive: string
+  primarySubtle: string
+  bgApp: string
+  bgBase: string
+  bgElevated: string
+  bgHover: string
+  borderSubtle: string
+  borderDefault: string
+  borderStrong: string
+  textPrimary: string
+  textSecondary: string
+  textTertiary: string
+  textDisabled: string
+  success: string
+  warning: string
+  error: string
+  info: string
+  successSubtle: string
+  successBorder: string
+  warningSubtle: string
+  warningBorder: string
+  errorSubtle: string
+  errorBorder: string
+  infoSubtle: string
+  infoBorder: string
+}
 
-  borderRadius:       radius.lg,
-  borderRadiusSM:     radius.md,
-  borderRadiusLG:     radius.xl,
+export const darkThemePalette: ThemePalette = {
+  primary: color.primary,
+  primaryHover: color.primaryHover,
+  primaryActive: color.primaryActive,
+  primarySubtle: color.primarySubtle,
+  bgApp: color.bgApp,
+  bgBase: color.bgBase,
+  bgElevated: color.bgElevated,
+  bgHover: color.bgHover,
+  borderSubtle: color.borderSubtle,
+  borderDefault: color.borderDefault,
+  borderStrong: color.borderStrong,
+  textPrimary: color.textPrimary,
+  textSecondary: color.textSecondary,
+  textTertiary: color.textTertiary,
+  textDisabled: color.textDisabled,
+  success: color.success,
+  warning: color.warning,
+  error: color.error,
+  info: color.info,
+  successSubtle: color.successSubtle,
+  successBorder: color.successBorder,
+  warningSubtle: color.warningSubtle,
+  warningBorder: color.warningBorder,
+  errorSubtle: color.errorSubtle,
+  errorBorder: color.errorBorder,
+  infoSubtle: color.infoSubtle,
+  infoBorder: color.infoBorder,
+}
 
-  fontFamily:         font.family,
-  fontSize:           font.size.md,
-  fontSizeSM:         font.size.base,
-  fontSizeLG:         font.size.lg,
+export const lightThemePalette: ThemePalette = {
+  primary: '#7c3aed',
+  primaryHover: '#6d28d9',
+  primaryActive: '#5b21b6',
+  primarySubtle: 'rgba(124,58,237,0.09)',
+  bgApp: '#f4f5f9',
+  bgBase: '#f8f9fc',
+  bgElevated: '#ffffff',
+  bgHover: '#eef0f6',
+  borderSubtle: 'rgba(15,23,42,0.07)',
+  borderDefault: 'rgba(15,23,42,0.13)',
+  borderStrong: 'rgba(15,23,42,0.22)',
+  textPrimary: '#172033',
+  textSecondary: '#526078',
+  textTertiary: '#66748a',
+  textDisabled: '#a4adbd',
+  success: '#15803d',
+  warning: '#b45309',
+  error: '#dc2626',
+  info: '#2563eb',
+  successSubtle: 'rgba(22,163,74,0.08)',
+  successBorder: 'rgba(22,163,74,0.24)',
+  warningSubtle: 'rgba(217,119,6,0.09)',
+  warningBorder: 'rgba(217,119,6,0.25)',
+  errorSubtle: 'rgba(220,38,38,0.08)',
+  errorBorder: 'rgba(220,38,38,0.24)',
+  infoSubtle: 'rgba(37,99,235,0.08)',
+  infoBorder: 'rgba(37,99,235,0.24)',
+}
 
-  controlHeight:      36,
-  controlHeightSM:    28,
-  controlHeightLG:    44,
+export function getAntdTokens(c: ThemePalette) {
+  return {
+    colorPrimary:       c.primary,
+    colorLink:          c.primaryHover,
+    colorSuccess:       c.success,
+    colorWarning:       c.warning,
+    colorError:         c.error,
+    colorInfo:          c.info,
 
-  colorBgContainer:   color.bgElevated,
-  colorBgElevated:    color.bgElevated,
-  colorBgLayout:      color.bgApp,
-  colorBgSpotlight:   color.bgHover,
+    borderRadius:       radius.lg,
+    borderRadiusSM:     radius.md,
+    borderRadiusLG:     radius.xl,
 
-  colorBorder:        color.borderDefault,
-  colorBorderSecondary: color.borderSubtle,
+    fontFamily:         font.family,
+    fontSize:           font.size.md,
+    fontSizeSM:         font.size.base,
+    fontSizeLG:         font.size.lg,
 
-  colorText:          color.textPrimary,
-  colorTextSecondary: color.textSecondary,
-  colorTextTertiary:  color.textTertiary,
-  colorTextDisabled:  color.textDisabled,
+    controlHeight:      36,
+    controlHeightSM:    28,
+    controlHeightLG:    44,
 
-  colorFill:          color.bgHover,
-  colorFillSecondary: color.bgElevated,
-  colorFillTertiary:  color.bgBase,
+    colorBgContainer:   c.bgElevated,
+    colorBgElevated:    c.bgElevated,
+    colorBgLayout:      c.bgApp,
+    colorBgSpotlight:   c.bgHover,
 
-  lineWidth:          1,
-  lineType:           'solid',
+    colorBorder:        c.borderDefault,
+    colorBorderSecondary: c.borderSubtle,
 
-  motionDurationFast: '0.12s',
-  motionDurationMid:  '0.18s',
-  motionDurationSlow: '0.28s',
-} as const
+    colorText:          c.textPrimary,
+    colorTextSecondary: c.textSecondary,
+    colorTextTertiary:  c.textTertiary,
+    colorTextDisabled:  c.textDisabled,
 
-export const antdComponentTokens = {
-  Card: {
-    paddingLG:        20,
-    headerBg:         'transparent',
-    colorBorderSecondary: color.borderSubtle,
-  },
-  Button: {
-    controlHeight:    40,
-    controlHeightSM:  30,
-    controlHeightLG:  44,
-    fontWeight:       font.weight.medium,
-    primaryShadow:    'none',
-    defaultShadow:    'none',
-    dangerShadow:     'none',
-  },
-  Menu: {
-    itemBg:           'transparent',
-    itemSelectedBg:   color.primarySubtle,
-    itemHoverBg:      color.bgHover,
-    horizontalItemSelectedColor: palette.violet400,
-    itemSelectedColor: palette.violet400,
-    itemColor:        color.textSecondary,
-    itemHoverColor:   color.textPrimary,
-    activeBarBorderWidth: 0,
-  },
-  Input: {
-    colorBgContainer: color.bgBase,
-    activeBorderColor: color.primary,
-    hoverBorderColor: color.borderStrong,
-  },
-  Select: {
-    colorBgContainer: color.bgBase,
-    optionSelectedBg: color.primarySubtle,
-  },
-  Slider: {
-    trackBg:          color.primary,
-    trackHoverBg:     color.primaryHover,
-    handleColor:      color.primary,
-    handleActiveColor: color.primaryHover,
-    railBg:           color.bgHover,
-    railHoverBg:      color.borderDefault,
-  },
-  Progress: {
-    defaultColor:     color.primary,
-  },
-  Alert: {
-    colorInfoBg:      color.infoSubtle,
-    colorInfoBorder:  color.infoBorder,
-    colorSuccessBg:   color.successSubtle,
-    colorSuccessBorder: color.successBorder,
-    colorWarningBg:   color.warningSubtle,
-    colorWarningBorder: color.warningBorder,
-    colorErrorBg:     color.errorSubtle,
-    colorErrorBorder: color.errorBorder,
-  },
-  Collapse: {
-    colorBgContainer: color.bgElevated,
-    headerBg:         color.bgElevated,
-    contentBg:        color.bgBase,
-  },
-  Descriptions: {
-    colorSplit:       color.borderSubtle,
-    labelBg:          color.bgBase,
-  },
-  Tag: {
-    defaultBg:        color.bgHover,
-    defaultColor:     color.textSecondary,
-  },
-  Badge: {
-    colorBgContainer: color.bgElevated,
-  },
-  Steps: {
-    colorPrimary:     color.primary,
-    colorSplit:       color.borderSubtle,
-  },
-  Tabs: {
-    inkBarColor:      color.primary,
-    itemSelectedColor: palette.violet400,
-    itemHoverColor:   color.textPrimary,
-    itemColor:        color.textSecondary,
-    cardBg:           color.bgElevated,
-  },
-  Modal: {
-    contentBg:        color.bgElevated,
-    headerBg:         color.bgElevated,
-    footerBg:         color.bgElevated,
-  },
-  Drawer: {
-    colorBgElevated:  color.bgElevated,
-  },
-  Table: {
-    colorBgContainer: color.bgElevated,
-    headerBg:         color.bgBase,
-    rowHoverBg:       color.bgHover,
-    borderColor:      color.borderSubtle,
-  },
-  Form: {
-    labelColor:       color.textSecondary,
-    labelFontSize:    font.size.base,
-  },
-} as const
+    colorFill:          c.bgHover,
+    colorFillSecondary: c.bgBase,
+    colorFillTertiary:  c.bgHover,
+
+    lineWidth:          1,
+    lineType:           'solid',
+
+    motionDurationFast: '0.12s',
+    motionDurationMid:  '0.18s',
+    motionDurationSlow: '0.28s',
+  }
+}
+
+export function getAntdComponentTokens(c: ThemePalette) {
+  return {
+    Card: {
+      paddingLG:        20,
+      headerBg:         'transparent',
+      colorBorderSecondary: c.borderSubtle,
+    },
+    Button: {
+      controlHeight:    40,
+      controlHeightSM:  30,
+      controlHeightLG:  44,
+      fontWeight:       font.weight.medium,
+      primaryShadow:    'none',
+      defaultShadow:    'none',
+      dangerShadow:     'none',
+    },
+    Menu: {
+      itemBg:           'transparent',
+      itemSelectedBg:   c.primarySubtle,
+      itemHoverBg:      c.bgHover,
+      horizontalItemSelectedColor: c.primary,
+      itemSelectedColor: c.primary,
+      itemColor:        c.textSecondary,
+      itemHoverColor:   c.textPrimary,
+      activeBarBorderWidth: 0,
+    },
+    Input: {
+      colorBgContainer: c.bgBase,
+      activeBorderColor: c.primary,
+      hoverBorderColor: c.borderStrong,
+    },
+    Select: {
+      colorBgContainer: c.bgBase,
+      optionSelectedBg: c.primarySubtle,
+    },
+    Slider: {
+      trackBg:          c.primary,
+      trackHoverBg:     c.primaryHover,
+      handleColor:      c.primary,
+      handleActiveColor: c.primaryHover,
+      railBg:           c.bgHover,
+      railHoverBg:      c.borderDefault,
+    },
+    Progress: {
+      defaultColor:     c.primary,
+    },
+    Alert: {
+      colorInfoBg:      c.infoSubtle,
+      colorInfoBorder:  c.infoBorder,
+      colorSuccessBg:   c.successSubtle,
+      colorSuccessBorder: c.successBorder,
+      colorWarningBg:   c.warningSubtle,
+      colorWarningBorder: c.warningBorder,
+      colorErrorBg:     c.errorSubtle,
+      colorErrorBorder: c.errorBorder,
+    },
+    Collapse: {
+      colorBgContainer: c.bgElevated,
+      headerBg:         c.bgElevated,
+      contentBg:        c.bgBase,
+    },
+    Descriptions: {
+      colorSplit:       c.borderSubtle,
+      labelBg:          c.bgBase,
+    },
+    Tag: {
+      defaultBg:        c.bgHover,
+      defaultColor:     c.textSecondary,
+    },
+    Badge: {
+      colorBgContainer: c.bgElevated,
+    },
+    Steps: {
+      colorPrimary:     c.primary,
+      colorSplit:       c.borderSubtle,
+    },
+    Tabs: {
+      inkBarColor:      c.primary,
+      itemSelectedColor: c.primary,
+      itemHoverColor:   c.textPrimary,
+      itemColor:        c.textSecondary,
+      cardBg:           c.bgElevated,
+    },
+    Modal: {
+      contentBg:        c.bgElevated,
+      headerBg:         c.bgElevated,
+      footerBg:         c.bgElevated,
+    },
+    Drawer: {
+      colorBgElevated:  c.bgElevated,
+    },
+    Table: {
+      colorBgContainer: c.bgElevated,
+      headerBg:         c.bgBase,
+      rowHoverBg:       c.bgHover,
+      borderColor:      c.borderSubtle,
+    },
+    Form: {
+      labelColor:       c.textSecondary,
+      labelFontSize:    font.size.base,
+    },
+  }
+}

@@ -55,7 +55,7 @@ function acceleratorText(info: AppInfo | null, t: (key: string) => string): stri
  */
 function buildDiagnostics(info: AppInfo | null, t: (key: string) => string): string {
   const ua = navigator.userAgent
-  if (!info) return `${'Voxril'}\n${t('about.load_failed')}\nUser-Agent: ${ua}`
+  if (!info) return `${'Voxune'}\n${t('about.load_failed')}\nUser-Agent: ${ua}`
   return [
     `${info.app_name} ${info.version}`,
     `${t('about.field_channel')}: ${info.update_target}`,
@@ -77,7 +77,7 @@ function buildDiagnostics(info: AppInfo | null, t: (key: string) => string): str
 
 /**
  * 关于对话框：版本、构建渠道、运行环境与存储位置，并提供一键复制诊断信息。
- * 全局挂载一份，设置页按钮与 macOS 菜单栏「关于 Voxril」共用。
+ * 全局挂载一份，设置页按钮与 macOS 菜单栏「关于 Voxune」共用。
  */
 export default function AboutDialog() {
   const { t, lang } = useI18n()
@@ -162,7 +162,7 @@ export default function AboutDialog() {
             <VoxMark size={44} />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span style={{ fontSize: 17, fontWeight: 600 }}>{info?.app_name ?? 'Voxril'}</span>
+            <span style={{ fontSize: 17, fontWeight: 600 }}>{info?.app_name ?? 'Voxune'}</span>
             <Space size={6}>
               <Tag color="blue" style={{ marginInlineEnd: 0 }}>
                 v{info?.version ?? '…'}

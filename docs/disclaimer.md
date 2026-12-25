@@ -1,7 +1,7 @@
 # 使用边界与免责声明 / Usage Boundaries & Disclaimer
 
 > **先说清楚一件事**：本节不是许可证的一部分，也**不在 Apache-2.0 之外增加任何使用限制**。
-> 软件的复制、修改、分发（含商用）条件只由 [`LICENSE`](../LICENSE) 规定，任何人对 Voxril 代码
+> 软件的复制、修改、分发（含商用）条件只由 [`LICENSE`](../LICENSE) 规定，任何人对 Voxune 代码
 > 的合法使用都不需要另行取得作者许可。
 >
 > 本节要说的是另一件事：**使用本工具产出的内容涉及第三方权利和你所在地的法律**，
@@ -9,7 +9,7 @@
 
 ---
 
-## 1. Voxril 是什么，不是什么
+## 1. Voxune 是什么，不是什么
 
 - **是**一台电脑上运行的工具软件：分离人声、转换音色、混音导出。
 - **不是**服务：不托管你的内容、不上传音频、不审核你训练出的音色、不介入你发布什么。
@@ -46,7 +46,7 @@
 - **欧盟**：AI Act 对深度伪造有透明度与标识要求，GDPR 覆盖声纹这类生物特征数据的处理。
 - **其他地区**：对 AI 生成内容、声音权益的规定差异很大，美国各州即不一致。
 
-Voxril 作为本地工具**不代你履行**上述义务，也不内置标识、审核或授权功能。
+Voxune 作为本地工具**不代你履行**上述义务，也不内置标识、审核或授权功能。
 
 ## 5. 责任归属
 
@@ -54,21 +54,21 @@ Voxril 作为本地工具**不代你履行**上述义务，也不内置标识、
 
 ## 6. 名称与商标
 
-"Voxril" 名称与图标**不随 Apache-2.0 授予**（见 [`LICENSE`](../LICENSE) 第 6 条）。你可以如实说明自己「使用 Voxril」或「基于 Voxril 开发」，但不要把产品命名为 Voxril，也不要暗示获得官方认可或背书。
+"Voxune" 名称与图标**不随 Apache-2.0 授予**（见 [`LICENSE`](../LICENSE) 第 6 条）。你可以如实说明自己「使用 Voxune」或「基于 Voxune 开发」，但不要把产品命名为 Voxune，也不要暗示获得官方认可或背书。
 
 ---
 
 ## English
 
 **This section is not part of the license.** It adds no restriction beyond
-Apache-2.0. Copying, modifying, distributing and commercially using Voxril's code
+Apache-2.0. Copying, modifying, distributing and commercially using Voxune's code
 is governed solely by [`LICENSE`](../LICENSE) — nobody needs the author's
 permission to do it.
 
 What this section is about is different: **the content you produce involves other
 people's rights and the law where you are**, and the tool cannot solve that for you.
 
-**What Voxril is.** A tool that runs on your own machine. It is not a service: it
+**What Voxune is.** A tool that runs on your own machine. It is not a service: it
 hosts nothing, uploads nothing, and never reviews the voices you train or what you
 publish. It is not a source of rights.
 
@@ -87,13 +87,13 @@ statement, not an enforceable license term; whoever does it carries the liabilit
 media and typically consent before editing someone's voice
 (Deep Synthesis Provisions; Interim Measures for Generative AI). The EU imposes
 deepfake transparency duties under the AI Act and treats voiceprints as biometric
-data under the GDPR. Other jurisdictions differ. Voxril does not satisfy any of
+data under the GDPR. Other jurisdictions differ. Voxune does not satisfy any of
 these on your behalf and ships no labeling or review feature.
 
 **Liability.** The software is provided AS IS without warranties. To the maximum
 extent permitted by law, the authors and contributors are not liable for any damages
 arising from its use — see sections 7 and 8 of [`LICENSE`](../LICENSE).
 
-**Name and trademarks.** "Voxril" and its logo are not granted by Apache-2.0
-(section 6). Saying you use or built on Voxril is fine; naming your product Voxril
+**Name and trademarks.** "Voxune" and its logo are not granted by Apache-2.0
+(section 6). Saying you use or built on Voxune is fine; naming your product Voxune
 or implying official endorsement is not.

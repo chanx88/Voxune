@@ -281,7 +281,7 @@ def verify():
 
 def wheelhouse():
     base = os.environ.get("RVC_DATA_DIR")
-    root = Path(base) if base else Path(tempfile.gettempdir()) / "voxril"
+    root = Path(base) if base else Path(tempfile.gettempdir()) / "voxune"
     return root / "gpu-wheels"
 
 

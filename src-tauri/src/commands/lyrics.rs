@@ -1,6 +1,6 @@
 use crate::state::AppState;
 use tauri::State;
-use voxril_core::lyrics_settings::LyricsSettings;
+use voxune_core::lyrics_settings::LyricsSettings;
 
 #[tauri::command]
 pub async fn get_lyrics_settings(state: State<'_, AppState>) -> Result<LyricsSettings, String> {

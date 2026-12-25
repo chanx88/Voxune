@@ -16,7 +16,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   const setLang = useCallback((newLang: Lang) => {
     setLangState(newLang)
-    localStorage.setItem('voxril-lang', newLang)
+    localStorage.setItem('voxune-lang', newLang)
   }, [])
 
   const t = useCallback((key: string, params?: MsgParams): string => translate(lang, key, params), [lang])

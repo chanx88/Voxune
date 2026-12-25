@@ -9,11 +9,11 @@ interface Props {
 const epochPat = /^.*====> *Epoch:/
 
 function getLineColor(line: string): string {
-  if (line.includes('Error') || line.includes('error') || line.startsWith('Traceback') || line.startsWith('  File ')) return '#f87171'
-  if (epochPat.test(line)) return '#4ade80'
-  if (line.startsWith('✓') || line.includes('完成') || line.includes('done')) return '#86efac'
-  if (line.startsWith('[') && line.includes(']')) return '#a78bfa'
-  return '#94a3b8'
+  if (line.includes('Error') || line.includes('error') || line.startsWith('Traceback') || line.startsWith('  File ')) return 'var(--color-error)'
+  if (epochPat.test(line)) return 'var(--color-success)'
+  if (line.startsWith('✓') || line.includes('完成') || line.includes('done')) return 'var(--color-success)'
+  if (line.startsWith('[') && line.includes(']')) return 'var(--color-primary-hover)'
+  return 'var(--color-log-text)'
 }
 
 export default function LogViewer({ content, height = 300 }: Props) {
@@ -32,13 +32,13 @@ export default function LogViewer({ content, height = 300 }: Props) {
       style={{
         height,
         overflowY: 'auto',
-        background: '#07090f',
+        background: 'var(--color-log-bg)',
         borderRadius: 8,
         padding: '10px 14px',
         fontFamily: "var(--font-mono, 'JetBrains Mono', 'Fira Code', Menlo, monospace)",
         fontSize: 11.5,
         lineHeight: 1.65,
-        border: '1px solid rgba(255,255,255,0.06)',
+        border: '1px solid var(--color-border-subtle)',
       }}
     >
       {lines.length > 0 ? (
@@ -46,7 +46,7 @@ export default function LogViewer({ content, height = 300 }: Props) {
           const isEpoch = epochPat.test(line)
           return (
             <div key={i}>
-              {isEpoch && i > 0 && <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', margin: '5px 0 3px' }} />}
+              {isEpoch && i > 0 && <div style={{ borderTop: '1px solid var(--color-border-subtle)', margin: '5px 0 3px' }} />}
               <div
                 style={{
                   color: getLineColor(line),
@@ -62,7 +62,7 @@ export default function LogViewer({ content, height = 300 }: Props) {
           )
         })
       ) : (
-        <div style={{ color: '#475569', fontSize: 12, fontStyle: 'italic' }}>{t('log.empty')}</div>
+        <div style={{ color: 'var(--color-text-tertiary)', fontSize: 12, fontStyle: 'italic' }}>{t('log.empty')}</div>
       )}
     </div>
   )

@@ -1,7 +1,7 @@
-import { cover, infer, models, record, settings, shell, train, trainSteps } from './dict'
+import { cover, infer, models, player, record, settings, shell, train, trainSteps } from './dict'
 
 const en = {
-  'app.name': 'Voxril',
+  'app.name': 'Voxune',
 
   'nav.cover': 'One-click Cover',
   'nav.train': 'Training',
@@ -243,7 +243,7 @@ const en = {
   'desktop_lyrics.close': 'Close',
 
   // ── Onboarding / Update ──
-  'onboarding.title': 'Getting Started with Voxril',
+  'onboarding.title': 'Getting Started with Voxune',
   'onboarding.guide': 'User guide',
   'onboarding.dismiss': 'Don’t show again',
   'onboarding.env_ready': 'Runtime environment ready',
@@ -261,7 +261,7 @@ const en = {
   'onboarding.go_train': 'Train',
   'onboarding.progress': '{done}/{total}',
   // ── First-run wizard ──
-  'wizard.welcome_title': 'Welcome to Voxril',
+  'wizard.welcome_title': 'Welcome to Voxune',
   'wizard.welcome_sub': 'Train and use your own AI voice right on this computer — your audio never leaves it.',
   'wizard.expect_size': 'About 1 GB of base models is downloaded',
   'wizard.expect_size_desc': 'Separation, pitch extraction and training all rely on these local weights.',
@@ -314,7 +314,7 @@ const en = {
   'about.guide': 'User guide',
   'about.releases': 'Release notes',
   'datadir.title': 'Data folder is not writable',
-  'datadir.desc': 'Voxril needs to write the Python environment and base models (~5 GB) into the data folder, but the current location is read-only:',
+  'datadir.desc': 'Voxune needs to write the Python environment and base models (~5 GB) into the data folder, but the current location is read-only:',
   'datadir.hint': 'Choose a writable folder with enough free space (20 GB recommended).',
   'datadir.warn_c': 'Avoid the system drive (C:) so it does not fill up.',
   'datadir.pick_title': 'Choose data folder',
@@ -322,10 +322,10 @@ const en = {
   'datadir.exit': 'Quit',
   'datadir.save_failed': 'Failed to save',
   'datadir.saved_title': 'Saved — restart to apply',
-  'datadir.saved_desc': 'After restarting Voxril, the Python environment and base models will be installed into the new data folder.',
+  'datadir.saved_desc': 'After restarting Voxune, the Python environment and base models will be installed into the new data folder.',
   'datadir.restart': 'Restart now',
   'datadir.setup_title': 'First run: confirm your data folder',
-  'datadir.setup_desc': 'Voxril installs the Python environment and base models (~5 GB) here, and keeps training caches in the same place.',
+  'datadir.setup_desc': 'Voxune installs the Python environment and base models (~5 GB) here, and keeps training caches in the same place.',
   'datadir.setup_free': '{n} free on this drive',
   'datadir.setup_need': '{n} recommended',
   'datadir.setup_low_space': 'Not enough free space',
@@ -350,7 +350,7 @@ const en = {
   'datadir.request_access': 'Request access (system prompt)',
   'datadir.request_pending': 'Access is still not granted. Choose "Allow" in the system prompt; if none appeared, open System Settings, switch it on, then click "Check again".',
   'datadir.recheck': 'Check again',
-  'datadir.pick_denied': 'This disk is not yet authorized for Voxril. Click "Allow" in the system prompt, then choose the folder again.',
+  'datadir.pick_denied': 'This disk is not yet authorized for Voxune. Click "Allow" in the system prompt, then choose the folder again.',
   'datadir.rescue_pick': 'Choose another folder…',
   'datadir.rescue_pick_title': 'Switch the data folder anyway?',
   'datadir.rescue_pick_desc': 'The environment and models in the current folder are not migrated automatically and would be downloaded again (~5 GB). Only do this if the original folder is truly unusable.',
@@ -361,7 +361,7 @@ const en = {
   'datadir.settings_failed': 'Could not open System Settings',
   'datadir.access.writable': '',
   'datadir.access.denied': 'This folder is not writable. Change its permissions or pick another folder.',
-  'datadir.access.unauthorized': 'The system has not allowed Voxril to access this location yet.',
+  'datadir.access.unauthorized': 'The system has not allowed Voxune to access this location yet.',
   'datadir.access.read_only': 'This disk is read-only (macOS cannot write to NTFS volumes).',
   'datadir.access.missing': 'Folder not found — the disk may be unmounted or unplugged.',
   'datadir.access.full': 'This disk is full. Free up space and retry.',
@@ -371,7 +371,6 @@ const en = {
   'settings.language': 'Language',
   'settings.workspace': 'Workspace',
   'settings.storage_paths': 'Storage Paths',
-  'settings.appearance': 'Appearance',
   'settings.about': 'About',
   'settings.version': 'Version',
   'settings.license': 'License',
@@ -393,6 +392,7 @@ const en = {
   ...cover.en,
   ...infer.en,
   ...settings.en,
+  ...player.en,
   ...shell.en,
 }
 

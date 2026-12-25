@@ -1,6 +1,6 @@
 //! macOS Dock 菜单 + 菜单栏
 //!
-//! - 屏幕顶部菜单栏: Voxril > 导航 > 窗口
+//! - 屏幕顶部菜单栏: Voxune > 导航 > 窗口
 //! - 程序坞图标: 右键/长按弹出快捷菜单（含最近项目和快捷操作）
 //! - 点击 Dock 图标: 聚焦时通知前端
 
@@ -13,13 +13,13 @@ pub fn setup_dock(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
 
     // ── 屏幕顶部菜单栏 ──
     // 按 macOS 惯例，应用名子菜单第一项就是「关于」
-    let file_sub = Submenu::with_items(app, "Voxril", true, &[
-        &MenuItem::with_id(app, "about", "关于 Voxril", true, None::<&str>)?,
+    let file_sub = Submenu::with_items(app, "Voxune", true, &[
+        &MenuItem::with_id(app, "about", "关于 Voxune", true, None::<&str>)?,
         &PredefinedMenuItem::separator(app)?,
         &MenuItem::with_id(app, "open_project", "打开项目...", true, None::<&str>)?,
         &MenuItem::with_id(app, "new_project", "新建项目", true, None::<&str>)?,
         &PredefinedMenuItem::separator(app)?,
-        &PredefinedMenuItem::quit(app, Some("退出 Voxril"))?,
+        &PredefinedMenuItem::quit(app, Some("退出 Voxune"))?,
     ])?;
 
     let nav_sub = Submenu::with_items(app, "导航", true, &[

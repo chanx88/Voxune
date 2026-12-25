@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, Fragment } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import {
@@ -7,8 +7,8 @@ import {
   ScissorOutlined,
   SettingOutlined,
   AppstoreOutlined,
-  CustomerServiceOutlined,
-  PlayCircleOutlined,
+  CustomerServiceFilled,
+  DownOutlined,
 } from '@ant-design/icons'
 
 import { useI18n } from '../i18n'
@@ -28,18 +28,13 @@ type NavItem = {
   icon: React.ReactNode
   /** 手动分步的老流程，视觉上弱于主流程 */
   muted?: boolean
-  /** 在该项前画一条分隔线 */
-  divider?: boolean
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { key: '/cover', navKey: 'nav.cover', icon: <PlayCircleOutlined /> },
+const ADVANCED_ITEMS: NavItem[] = [
   { key: '/train', navKey: 'nav.train', icon: <ThunderboltOutlined /> },
-  { key: '/live', navKey: 'nav.live', icon: <CustomerServiceOutlined /> },
   { key: '/models', navKey: 'nav.models', icon: <AppstoreOutlined /> },
-  { key: '/uvr', navKey: 'nav.uvr', icon: <ScissorOutlined />, muted: true, divider: true },
-  { key: '/infer', navKey: 'nav.infer', icon: <SoundOutlined />, muted: true },
-  { key: '/settings', navKey: 'nav.settings', icon: <SettingOutlined /> },
+  { key: '/uvr', navKey: 'nav.uvr', icon: <ScissorOutlined /> },
+  { key: '/infer', navKey: 'nav.infer', icon: <SoundOutlined /> },
 ]
 
 const navItemStyle = (isActive: boolean, muted = false): React.CSSProperties => ({
@@ -63,16 +58,6 @@ const navItemStyle = (isActive: boolean, muted = false): React.CSSProperties => 
   whiteSpace: 'nowrap',
 })
 
-/** 主流程与手动分步之间的分组线 */
-const NAV_DIVIDER_STYLE: React.CSSProperties = {
-  width: 1,
-  alignSelf: 'center',
-  height: 18,
-  margin: '0 6px',
-  background: 'var(--color-border-default)',
-  flexShrink: 0,
-}
-
 const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0
 
 /** 落在这些元素上不发起窗口拖动 */
@@ -88,7 +73,26 @@ export default function TitleBar() {
   /** 首页与 `/cover` 是同一个页面，高亮一并处理。 */
   const coverActive = active === '/' || active === '/cover'
   const [maximized, setMaximized] = useState(false)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
+  const advancedRef = useRef<HTMLDivElement>(null)
   const lastPressRef = useRef({ x: 0, y: 0, at: 0 })
+  const isPlayer = active === '/player'
+
+  useEffect(() => {
+    if (!advancedOpen) return
+    const closeOnOutside = (event: MouseEvent) => {
+      if (!advancedRef.current?.contains(event.target as Node)) setAdvancedOpen(false)
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAdvancedOpen(false)
+    }
+    document.addEventListener('mousedown', closeOnOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('mousedown', closeOnOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [advancedOpen])
 
   useEffect(() => {
     const win = getCurrentWindow()
@@ -159,9 +163,9 @@ export default function TitleBar() {
         zIndex: 100,
         display: 'flex',
         alignItems: 'center',
-        height: 48,
+        height: isPlayer ? 64 : 48,
         padding: isMac ? '0 12px 0 0' : '0 12px',
-        background: 'rgba(13,17,23,0.92)',
+        background: 'var(--color-titlebar-bg)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
         borderBottom: '1px solid var(--color-border-subtle)',
@@ -209,36 +213,75 @@ export default function TitleBar() {
             letterSpacing: '-0.01em',
           }}
         >
-          Voxril
+          Voxune
         </span>
       </Link>
 
       {/* Nav 用 flex:1 撑开，右侧大片空白靠事件冒泡交给外层 handleWindowDrag */}
       <nav
+        className="app-titlebar-nav"
         style={{
           display: 'flex',
           alignItems: 'center',
           gap: 2,
           flex: 1,
+          minWidth: 0,
           alignSelf: 'stretch',
         }}
       >
-        {NAV_ITEMS.map((item) => {
-          const isActive = item.key === '/cover' ? coverActive : active === item.key
-          return (
-            <Fragment key={item.key}>
-              {item.divider && <span aria-hidden style={NAV_DIVIDER_STYLE} />}
-              <Link to={item.key} style={navItemStyle(isActive, item.muted)}>
-                <span style={{ fontSize: 12, opacity: isActive ? 1 : 0.65 }}>{item.icon}</span>
-                {t(item.navKey)}
-              </Link>
-            </Fragment>
-          )
-        })}
+        <Link to="/player" style={navItemStyle(isPlayer)} className={isPlayer ? 'app-nav-main-link' : undefined}>
+          {isPlayer && <CustomerServiceFilled />}{t('nav.play')}
+        </Link>
+        <Link to="/cover" style={navItemStyle(coverActive)} className={coverActive ? 'app-nav-main-link' : undefined}>
+          {t('nav.cover')}
+        </Link>
+        <Link to="/live" style={navItemStyle(active === '/live')} className={active === '/live' ? 'app-nav-main-link' : undefined}>
+          {t('nav.ai_sing')}
+        </Link>
+        <div className="app-advanced-nav" ref={advancedRef} data-no-drag>
+          <button
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={advancedOpen}
+            className={`app-advanced-trigger ${ADVANCED_ITEMS.some((item) => item.key === active) ? 'has-active-child' : ''}`}
+            style={navItemStyle(ADVANCED_ITEMS.some((item) => item.key === active))}
+            onClick={() => setAdvancedOpen((open) => !open)}
+          >
+            {t('nav.advanced')}<DownOutlined className={advancedOpen ? 'is-open' : ''} />
+          </button>
+          {advancedOpen && (
+            <div className="app-advanced-menu" role="menu">
+              {ADVANCED_ITEMS.map((item) => (
+                <Link
+                  key={item.key}
+                  to={item.key}
+                  role="menuitem"
+                  className={active === item.key ? 'is-active' : ''}
+                  onClick={() => setAdvancedOpen(false)}
+                >
+                  {item.icon}
+                  <span><strong>{t(item.navKey)}</strong><small>{t(`nav.${item.key.slice(1)}_desc` as never)}</small></span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
       </nav>
 
-      {/* 更新入口：有新版本时图标高亮并带红点 */}
-      <div data-no-drag style={{ flexShrink: 0, marginLeft: 8, marginRight: isMac ? 4 : 0 }}>
+      <div data-no-drag style={{ flexShrink: 0, marginRight: 4 }}>
+        <Link
+          to="/settings"
+          className="app-settings-link"
+          aria-label={t('nav.settings')}
+          title={t('nav.settings')}
+          data-testid="app-settings-nav"
+        >
+          <SettingOutlined />
+        </Link>
+      </div>
+
+      {/* 播放器顶栏只保留最右侧设置；更新实例保持挂载以延续检查和下载状态。 */}
+      <div data-no-drag style={{ flexShrink: 0, marginLeft: 8, marginRight: isMac ? 4 : 0, display: isPlayer ? 'none' : 'block' }}>
         <UpdateButton />
       </div>
 

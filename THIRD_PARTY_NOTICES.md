@@ -1,6 +1,6 @@
 # 第三方组件与许可声明
 
-Voxril 的自有代码使用 [Apache License 2.0](LICENSE)。
+Voxune 的自有代码使用 [Apache License 2.0](LICENSE)。
 从 RVC 衍生的代码使用 MIT，全文与适用范围见 [LICENSE-RVC](LICENSE-RVC)。
 本文件汇总其余第三方代码、模型权重和随包分发的二进制。
 
@@ -56,7 +56,7 @@ SOFTWARE.
 
 说明：
 
-- `TRvlvr/model_repo` 没有 license 字段。Voxril 只引导用户在运行时从原仓库下载，不重新分发这些权重。
+- `TRvlvr/model_repo` 没有 license 字段。Voxune 只引导用户在运行时从原仓库下载，不重新分发这些权重。
 - 如果你要**镜像、打包或再分发**这些权重，请先向上游确认授权。
 - 用户自行训练或导入的 `.pth` / `.index` 由用户自行负责其来源与授权。
 
@@ -76,7 +76,7 @@ GitHub 不可达的机器上就会出现「几百 MB 权重都下好了，点分
 | `mel_band_roformer_karaoke_aufr33_viperx_sdr_10.1956_config.yaml` | 同上 | MIT |
 
 - 两个 yaml 与上游 release 资产逐字节一致（已核对 SHA256），未作任何修改
-- 清单只用于把模型文件名解析成类型与配置名；Voxril 内置的 5 个分离模型都能从中解析出来
+- 清单只用于把模型文件名解析成类型与配置名；Voxune 内置的 5 个分离模型都能从中解析出来
 - 升级 `audio-separator` 时应重新拉取 `download_checks.json`，否则新增模型可能解析失败
 - **模型权重仍然一律运行时下载，不随包分发**，本节只涉及上述三个文本文件
 
@@ -96,7 +96,7 @@ FFmpeg 与内置 Python 均以独立文件随包分发（应用通过子进程�
 
 ## 4. 运行时依赖
 
-以下依赖通过 pip / npm 安装，各自遵循其上游许可证，Voxril 不修改其源码。
+以下依赖通过 pip / npm 安装，各自遵循其上游许可证，Voxune 不修改其源码。
 
 | 依赖 | 许可证 |
 |---|---|

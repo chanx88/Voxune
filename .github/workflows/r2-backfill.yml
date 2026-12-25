@@ -53,7 +53,7 @@ jobs:
           : "${PUBLIC_BASE:?未配置 vars.R2_PUBLIC_BASE}"
           for m in dl/latest-*.json; do
             [ -e "$m" ] || continue
-            jq --arg dir "${PUBLIC_BASE}/voxril/${TAG}" '
+            jq --arg dir "${PUBLIC_BASE}/voxune/${TAG}" '
               .platforms |= with_entries(
                 .value.url = ($dir + "/" + (.value.url | split("/") | last)))
             ' "$m" > "$m.new"
@@ -84,9 +84,9 @@ jobs:
             *) bad "缺 https:// 前缀（不要填 <account-id> 占位符本身）" ;;
           esac
           aws --version
-          # 产物一律进 voxril/<tag>/：目录名就是 tag（v0.4.16 这种形式），不可变，
+          # 产物一律进 voxune/<tag>/：目录名就是 tag（v0.4.16 这种形式），不可变，
           # 补任何历史版本都不会污染当前发布
-          DEST="s3://${BUCKET}/voxril/${TAG}"
+          DEST="s3://${BUCKET}/voxune/${TAG}"
           for f in dl/*; do
             # 不加 --acl：R2 不支持对象级 ACL，公开读是在桶与自定义域上设置的
             aws s3 cp "$f" "${DEST}/$(basename "$f")" --no-progress --only-show-errors
@@ -97,7 +97,7 @@ jobs:
           if [ "$LATEST" = "$TAG" ]; then
             for p in latest-darwin-aarch64.json latest-windows-x86_64.json; do
               if [ -f "dl/${p}" ]; then
-                aws s3 cp "dl/${p}" "s3://${BUCKET}/voxril/${p}" --no-progress --only-show-errors
+                aws s3 cp "dl/${p}" "s3://${BUCKET}/voxune/${p}" --no-progress --only-show-errors
                 echo "POINTER_UPDATED=1" >> "$GITHUB_ENV"
               fi
             done
@@ -109,10 +109,10 @@ jobs:
         run: |
           set -euo pipefail
           urls=()
-          for f in dl/*; do urls+=("${PUBLIC_BASE}/voxril/${TAG}/$(basename "$f")"); done
+          for f in dl/*; do urls+=("${PUBLIC_BASE}/voxune/${TAG}/$(basename "$f")"); done
           if [ "${POINTER_UPDATED:-0}" = "1" ]; then
             for p in latest-darwin-aarch64.json latest-windows-x86_64.json; do
-              if [ -f "dl/${p}" ]; then urls+=("${PUBLIC_BASE}/voxril/${p}"); fi
+              if [ -f "dl/${p}" ]; then urls+=("${PUBLIC_BASE}/voxune/${p}"); fi
             done
           fi
           for u in "${urls[@]}"; do

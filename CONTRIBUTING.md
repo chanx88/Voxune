@@ -1,6 +1,6 @@
-# 参与贡献 Voxril
+# 参与贡献 Voxune
 
-感谢你愿意花时间改进 Voxril。这份文档说明「怎么改」「怎么验证」「怎么提交」，以及什么样的 PR 最容易被合并。
+感谢你愿意花时间改进 Voxune。这份文档说明「怎么改」「怎么验证」「怎么提交」，以及什么样的 PR 最容易被合并。
 
 ## 我们最想要什么样的贡献
 
@@ -26,7 +26,7 @@
 
 ```bash
 git clone https://github.com/Harrison-Yuan/Voxril.git
-cd Voxril
+cd Voxune
 
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
@@ -101,7 +101,7 @@ python tools/verify_build_deps.py --quick
 
 # Contributing (English summary)
 
-Thanks for helping improve Voxril.
+Thanks for helping improve Voxune.
 
 - **Most wanted:** bug fixes, UI/UX polish, docs and tutorials, translations, Windows experience polish.
 - **Discuss first:** changes to models, algorithms or audio-quality defaults — open an issue before writing code.

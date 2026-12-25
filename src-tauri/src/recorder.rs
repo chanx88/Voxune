@@ -315,7 +315,7 @@ pub fn start(
 
     let write_path = path.clone();
     let writer = std::thread::Builder::new()
-        .name("voxril-recorder-writer".into())
+        .name("voxune-recorder-writer".into())
         .spawn(move || -> Result<TakeStats, String> {
             let spec = WavSpec {
                 channels: 1,
@@ -367,7 +367,7 @@ pub fn start(
     let control_app = app.clone();
     let cleanup_path = path.clone();
     std::thread::Builder::new()
-        .name("voxril-recorder-stream".into())
+        .name("voxune-recorder-stream".into())
         .spawn(move || {
             let started = build_stream(
                 &device,

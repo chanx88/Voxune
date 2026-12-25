@@ -1,10 +1,10 @@
 <div align="center">
 
-# 🎙️ Voxril
+# 🎙️ Voxune
 
 **用自己的声音翻唱、一键拆分人声与伴奏，还能跟着伴奏直播开唱 —— 全程离线。**
 
-选一个音色、选一首歌、点一下。Voxril 会自动拆出人声、把歌声换成你的声音、再贴回伴奏，导出完整的翻唱文件。只想要分轨？一键就能把人声和伴奏分别存成两个文件。想自己唱？直播模式会实时把你的麦克风修到伴奏的旋律上。所有处理都在你自己电脑上完成：不上传、不注册、不订阅。
+选一个音色、选一首歌、点一下。Voxune 会自动拆出人声、把歌声换成你的声音、再贴回伴奏，导出完整的翻唱文件。只想要分轨？一键就能把人声和伴奏分别存成两个文件。想自己唱？直播模式会实时把你的麦克风修到伴奏的旋律上。所有处理都在你自己电脑上完成：不上传、不注册、不订阅。
 
 <p>
   <a href="https://github.com/Harrison-Yuan/Voxril/releases">
@@ -38,7 +38,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/one-click-cover.jpg" alt="Voxril 一键翻唱界面" width="900">
+  <img src="docs/screenshots/one-click-cover.jpg" alt="Voxune 一键翻唱界面" width="900">
 </p>
 
 ```
@@ -61,9 +61,9 @@
 
 页面上还有带伴奏的完整成品，想听整首歌的效果可以直接放。
 
-### Voxril 是什么
+### Voxune 是什么
 
-Voxril 是一款**桌面端 AI 声音工作室**，支持 macOS 与 Windows：翻唱、分轨、直播修音都在一个应用里。
+Voxune 是一款**桌面端 AI 声音工作室**，支持 macOS 与 Windows：翻唱、分轨、直播修音都在一个应用里。
 它在本地跑 RVC v2（Retrieval-based Voice Conversion）流程，把一首歌变成用你自己训练的音色演唱的翻唱。
 它提供：
 
@@ -80,7 +80,7 @@ Windows 默认 CPU）、用于直播模式的 Rust 实时音频引擎和成品�
 
 ## 🎬 做第一首翻唱
 
-Voxril 启动后就停在 **一键翻唱** 页。点一个按钮，它会自动跑完整条流程：分离人声 → 转换音色 → 合成作品。
+Voxune 启动后就停在 **一键翻唱** 页。点一个按钮，它会自动跑完整条流程：分离人声 → 转换音色 → 合成作品。
 
 **先要有一个声音** —— 可以[训练自己的](#-让它唱出你自己的声音)（录 10–30 分钟），也可以在 **模型管理** 里导入别人的 `G_*.pth`。准备好之后，以后每首歌都只要点一下。
 
@@ -170,12 +170,12 @@ Voxril 启动后就停在 **一键翻唱** 页。点一个按钮，它会自动�
 
 1. 到 [Releases](https://github.com/Harrison-Yuan/Voxril/releases) 下载安装包：macOS 选 `.dmg`（拖进「应用程序」），Windows 选 `x64-setup.exe`，双击打开。
 
-   > **Windows 安装说明**：安装向导会跟随系统语言显示中文 / English，并在 **选择安装位置** 页面支持自定义安装目录（默认 `%LOCALAPPDATA%\Voxril`，装到 D 盘等任意路径都不需要管理员权限）。数据目录（Python 环境与模型）在**首次启动时确认**，默认跟随安装目录。
+   > **Windows 安装说明**：安装向导会跟随系统语言显示中文 / English，并在 **选择安装位置** 页面支持自定义安装目录（默认 `%LOCALAPPDATA%\Voxune`，装到 D 盘等任意路径都不需要管理员权限）。数据目录（Python 环境与模型）在**首次启动时确认**，默认跟随安装目录。
 
 2. 如果 macOS 不让打开（未签名版本会出现），打开「终端」（`⌘ + 空格` 搜索 `终端` / `Terminal`），把下面这一整行粘进去回车：
 
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Voxril.app
+   xattr -dr com.apple.quarantine /Applications/Voxune.app
    ```
 
 3. 第一次打开会先让你**确认数据目录**——Python 环境与基础模型（约 5 GB）放在这里。默认是 Windows 上的 `<安装目录>\data`（装到 D 盘就全在 D 盘）、macOS 上的 `~/Library/Application Support/com.rvc.webui`；弹窗会显示该磁盘剩余空间，C 盘紧张就换到其他盘。从旧版升级会沿用原目录，不会重新下载。
@@ -188,7 +188,7 @@ Voxril 启动后就停在 **一键翻唱** 页。点一个按钮，它会自动�
 
 ## 🎤 让它唱出「你自己的声音」
 
-翻唱只能用 Voxril 认识的音色：自己训练一个，或导入别人的 `.pth`。训练是一次性的活。
+翻唱只能用 Voxune 认识的音色：自己训练一个，或导入别人的 `.pth`。训练是一次性的活。
 
 1. **直接录（推荐）**：打开 **训练模型**，在第 1 步点 **录制我的声音**。跟着提词器读 10–20 分钟，程序会先检查麦克风、底噪和削顶，录完自动填好训练集路径。
 2. **也可以导入已有录音**：准备 10–30 分钟干净人声，放进一个文件夹（例如 `桌面/我的声音`），在第 1 步点 **选择文件夹**。两种方式都要求**没有伴奏、没有回声和明显噪音**。
@@ -230,7 +230,7 @@ Voxril 启动后就停在 **一键翻唱** 页。点一个按钮，它会自动�
 
 | 问题 | 答案 |
 |---|---|
-| 不装 Python 能直接用吗？ | 不需要装 Python，应用已内置运行时；首次配置被中断的话，重启 Voxril 即可继续 |
+| 不装 Python 能直接用吗？ | 不需要装 Python，应用已内置运行时；首次配置被中断的话，重启 Voxune 即可继续 |
 | 系统提示打不开 | 用上面那行终端命令，或右键图标选「打开」 |
 | Windows 能装到 D 盘吗？ | 可以。安装向导的「选择安装位置」页面直接改成目标目录即可 |
 | 数据、模型、Python 环境存在哪？ | 首次启动时由你确认。默认：Windows 是安装目录下的 `data/`（装到 D 盘就全在 D 盘），macOS 是 `~/Library/Application Support/com.rvc.webui`。从旧版升级会沿用原来的数据目录，不会重新下载 |
@@ -238,7 +238,7 @@ Voxril 启动后就停在 **一键翻唱** 页。点一个按钮，它会自动�
 | C 盘满了，能把数据搬到 D 盘吗？ | 可以。设置 → 数据目录 → 更改位置，会复制已有环境与模型（约 5 GB），完成后立即清理旧目录并重启生效 |
 | 卸载会删掉模型吗？ | 不会。卸载只移除程序文件，`data/` 里的模型和 Python 环境会保留，需要时手动删除 |
 | 模型下载卡住 / 失败 | **设置 → 模型与依赖下载源** → 模型侧选 **国内镜像**；中断后重试会从断点续传，某个源失败会自动换下一个 |
-| Python 环境装得慢 / 超时 | **设置 → Python 依赖源** 选 **清华镜像**（或阿里云），然后重启 Voxril |
+| Python 环境装得慢 / 超时 | **设置 → Python 依赖源** 选 **清华镜像**（或阿里云），然后重启 Voxune |
 | 训练要多久？ | 看数据量和机器，时间很长，建议睡前开始 |
 | 中途能停吗？ | 训练可以停，下次从上次保存的进度继续；首次下载模型时别中途关 |
 | 唱出来跑调 / 怪声 | 先把 **变调** 调回 0，再试 ±1；仍然怪就降低 **检索特征比例** |
@@ -327,7 +327,7 @@ Voxril 启动后就停在 **一键翻唱** 页。点一个按钮，它会自动�
 
 ## 💡 和云端变声服务比，为什么要用这个
 
-| 常见痛点 | Voxril |
+| 常见痛点 | Voxune |
 |---|---|
 | 按月收费，音频还要传到别人服务器 | 免费开源、纯本地，音频不出本机 |
 | RVC 只能靠浏览器里的 Gradio 加一堆脚本和 ffmpeg 拼起来 | 一个原生应用：分离 → 转换 → 合成 → 导出 |
@@ -342,7 +342,7 @@ Voxril 启动后就停在 **一键翻唱** 页。点一个按钮，它会自动�
 
 ## ❓ 常见问题
 
-**Voxril 免费吗？**
+**Voxune 免费吗？**
 免费，采用 [Apache License 2.0](LICENSE)：可自由使用、修改和再分发，**包括商业用途**。许可不覆盖的是歌曲和歌手，见下面「许可证」一节。
 
 **会上传我的音频或音色模型吗？**
@@ -361,7 +361,7 @@ macOS 14（Sonoma）及以上、Apple Silicon（M1–M4）；Windows 10/11 x64�
 在 **训练模型** 第 1 步点 **录制我的声音**：提词器会带着你读 10–20 分钟，先检查麦克风、底噪和削顶，录完自动填好训练集路径。如果用自己的设备录，记住四点：安静的房间、不要伴奏和混响、麦克风离嘴 15–20 cm、全程使用同一套设备与距离。
 
 **和 RVC WebUI 有什么区别？**
-转换内核相同，都是 RVC v2。Voxril 把它包成原生应用：一键分离 → 转换 → 混音、模型管理、成品库，而不是浏览器里的 Gradio 加一堆脚本和手写 ffmpeg。
+转换内核相同，都是 RVC v2。Voxune 把它包成原生应用：一键分离 → 转换 → 混音、模型管理、成品库，而不是浏览器里的 Gradio 加一堆脚本和手写 ffmpeg。
 
 **训练好的音色能备份或迁移吗？**
 可以。音色就是普通的 `G_*.pth` 文件，在**模型管理**里导入即可。留着 `.pth` 就是备份，复用音色永远不需要重新训练。
@@ -379,7 +379,7 @@ macOS 14（Sonoma）及以上、Apple Silicon（M1–M4）；Windows 10/11 x64�
 软件许可只覆盖程序本身，不包含歌曲版权，也不包含被克隆声音本人的授权。发布前这两项都要自行谈妥。
 
 **macOS 提示「已损坏」或「无法验证开发者」怎么办？**
-目前 DMG 未签名。执行一次 `xattr -dr com.apple.quarantine /Applications/Voxril.app`，之后正常打开即可。
+目前 DMG 未签名。执行一次 `xattr -dr com.apple.quarantine /Applications/Voxune.app`，之后正常打开即可。
 
 ---
 
@@ -448,7 +448,7 @@ macOS 14（Sonoma）及以上、Apple Silicon（M1–M4）；Windows 10/11 x64�
 
 ```bash
 git clone https://github.com/Harrison-Yuan/Voxril.git
-cd Voxril
+cd Voxune
 
 # 内置 Python 运行时（不入库，打包前拉取一次）
 bash tools/fetch_python_runtime.sh
@@ -502,7 +502,7 @@ pnpm build  # 先递增补丁版本号，再打包 .dmg
 
 ## 🤝 参与贡献
 
-Voxril 是公开开发的，非常欢迎 PR —— 小改动同样欢迎。
+Voxune 是公开开发的，非常欢迎 PR —— 小改动同样欢迎。
 
 | 我想… | 从这里开始 |
 |---|---|
@@ -539,9 +539,9 @@ Voxril 是公开开发的，非常欢迎 PR —— 小改动同样欢迎。
 - **歌曲与歌手。** 许可只覆盖软件本身。发布翻唱仍需要自行取得词曲著作权、原录音制作者权，以及你所模仿声音的权利人许可。
 - **第三方组件。** 源自 RVC 的文件保留其原始 MIT 许可，全文见 [`LICENSE-RVC`](LICENSE-RVC)；audio-slicer 同为 MIT。随包分发的 FFmpeg 与 Python 运行时、以及运行时下载的模型权重各自遵循其许可证，完整清单见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 
-"Voxril" 名称与图标不在本许可授予范围内。
+"Voxune" 名称与图标不在本许可授予范围内。
 
-Voxril 早期采用 PolyForm Noncommercial 1.0.0，2026 年 12 月起改为 Apache-2.0。
+Voxune 早期采用 PolyForm Noncommercial 1.0.0，2026 年 12 月起改为 Apache-2.0。
 
 使用边界、发布前仍需自行取得的第三方权利，以及完整免责声明见 [`docs/disclaimer.md`](docs/disclaimer.md)。该文件**不给 Apache-2.0 增加任何额外限制**。
 
@@ -553,6 +553,6 @@ Voxril 早期采用 PolyForm Noncommercial 1.0.0，2026 年 12 月起改为 Apac
 
 [![Star History](https://api.star-history.com/svg?repos=Harrison-Yuan/Voxril&type=Date)](https://star-history.com/#Harrison-Yuan/Voxril&Date)
 
-### ⭐ 如果 Voxril 对你有帮助，点个 Star。让更多需要它的人找到它。
+### ⭐ 如果 Voxune 对你有帮助，点个 Star。让更多需要它的人找到它。
 
 </div>

@@ -600,7 +600,7 @@ pub async fn merge_audio(
 
 /// 混音执行体：独立合成与一键翻唱共用，产物同样登记进成品库。
 ///
-/// filter 链与进程调用都在 `voxril_media::mix`，壳层只负责命名、落库和回话。
+/// filter 链与进程调用都在 `voxune_media::mix`，壳层只负责命名、落库和回话。
 pub(crate) async fn do_merge_audio(
     vocal_path: String,
     instrumental_path: String,
@@ -635,7 +635,7 @@ pub(crate) async fn do_merge_audio(
     });
 
     // 定位伴生 ffmpeg
-    let ffmpeg = voxril_media::Ffmpeg::locate(Some(&state.project_root));
+    let ffmpeg = voxune_media::Ffmpeg::locate(Some(&state.project_root));
 
     let vocal_stem = Path::new(&vocal_path)
         .file_stem()
@@ -652,7 +652,7 @@ pub(crate) async fn do_merge_audio(
     std::fs::create_dir_all(&mixed_dir).map_err(|e| format!("创建混音输出目录失败: {}", e))?;
     let output_path = unique_output_path(&mixed_dir, &stem, "wav");
 
-    if let Err(e) = voxril_media::mix::mix(
+    if let Err(e) = voxune_media::mix::mix(
         &ffmpeg,
         Path::new(&vocal_path),
         Path::new(&instrumental_path),

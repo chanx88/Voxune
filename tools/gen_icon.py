@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成 Voxril 品牌图标（零第三方依赖）。
+"""生成 Voxune 品牌图标（零第三方依赖）。
 
 设计：圆角方形 + 对角三色渐变（紫 → 靛 → 青）+ 居中白色首字母 V。
 - 大尺寸：圆角方形占画布 80.5%（四周留白），符合 macOS Big Sur 图标规范，
@@ -255,7 +255,7 @@ def make_icns(png_path: str, icns_path: str) -> bool:
         (256, 256, "icon_256x256.png"), (512, 256, "icon_256x256@2x.png"),
         (512, 512, "icon_512x512.png"), (1024, 512, "icon_512x512@2x.png"),
     ]
-    tmp = tempfile.mkdtemp(prefix="voxril-iconset-")
+    tmp = tempfile.mkdtemp(prefix="voxune-iconset-")
     iconset = os.path.join(tmp, "icon.iconset")
     os.makedirs(iconset, exist_ok=True)
     try:

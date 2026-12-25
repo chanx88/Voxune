@@ -6,7 +6,7 @@ import { envApi } from '@/api/env'
 export type UpdaterPhase = 'idle' | 'checking' | 'available' | 'downloading' | 'ready' | 'uptodate' | 'error'
 
 /** 用户「忽略此版本」的记录，避免每次启动都提示同一版本 */
-const IGNORED_KEY = 'voxril-ignored-version'
+const IGNORED_KEY = 'voxune-ignored-version'
 /** 检查超时：GitHub 直连在国内经常挂起，不设超时会一直停在「检查中」 */
 const CHECK_TIMEOUT_MS = 15_000
 

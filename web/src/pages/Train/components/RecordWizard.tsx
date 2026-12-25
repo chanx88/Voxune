@@ -563,8 +563,8 @@ export function RecordWizard({ open, initialVoice, onClose, onFinish }: RecordWi
                 style={{
                   cursor: 'pointer',
                   borderRadius: 12,
-                  border: `1px solid ${active ? '#6366f1' : 'rgba(255,255,255,0.12)'}`,
-                  background: active ? 'rgba(99,102,241,0.12)' : 'rgba(255,255,255,0.03)',
+                  border: `1px solid ${active ? 'var(--color-primary)' : 'var(--color-border-default)'}`,
+                  background: active ? 'var(--color-primary-subtle)' : 'var(--color-bg-base)',
                   padding: 16,
                 }}
               >
@@ -629,8 +629,8 @@ export function RecordWizard({ open, initialVoice, onClose, onFinish }: RecordWi
               height: 280,
               overflowY: 'auto',
               borderRadius: 16,
-              border: '1px solid rgba(255,255,255,0.1)',
-              background: 'rgba(255,255,255,0.03)',
+              border: '1px solid var(--color-border-default)',
+              background: 'var(--color-bg-base)',
               padding: '12px 20px',
             }}
           >
@@ -652,7 +652,7 @@ export function RecordWizard({ open, initialVoice, onClose, onFinish }: RecordWi
                   style={{
                     fontSize: 20,
                     lineHeight: 1.7,
-                    color: i === activeLine ? '#ffffff' : 'rgba(255,255,255,0.78)',
+                    color: i === activeLine ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
                   }}
                 >
                   {line}
@@ -674,7 +674,7 @@ export function RecordWizard({ open, initialVoice, onClose, onFinish }: RecordWi
               style={{
                 height: 8,
                 borderRadius: 999,
-                background: 'rgba(255,255,255,0.08)',
+                background: 'var(--color-bg-hover)',
                 overflow: 'hidden',
                 marginTop: 6,
               }}

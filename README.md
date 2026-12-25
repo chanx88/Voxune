@@ -1,10 +1,10 @@
 <div align="center">
 
-# 🎙️ Voxril
+# 🎙️ Voxune
 
 **Cover any song in your own voice, split any track into stems, and sing live — entirely offline.**
 
-Pick a voice, pick a song, click once. Voxril splits the song, swaps the vocals for your voice and puts the track back together as a finished cover file. Only need the stems? One click saves the vocals and the instrumental as separate files. Rather sing it yourself? Live mode retunes your microphone in real time over the backing track. Everything runs on your own computer — no cloud, no account, no subscription.
+Pick a voice, pick a song, click once. Voxune splits the song, swaps the vocals for your voice and puts the track back together as a finished cover file. Only need the stems? One click saves the vocals and the instrumental as separate files. Rather sing it yourself? Live mode retunes your microphone in real time over the backing track. Everything runs on your own computer — no cloud, no account, no subscription.
 
 <p>
   <a href="https://github.com/Harrison-Yuan/Voxril/releases">
@@ -38,7 +38,7 @@ Pick a voice, pick a song, click once. Voxril splits the song, swaps the vocals 
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/one-click-cover.jpg" alt="Voxril one-click cover screen" width="900">
+  <img src="docs/screenshots/one-click-cover.jpg" alt="Voxune one-click cover screen" width="900">
 </p>
 
 ```
@@ -61,15 +61,15 @@ One 30-second stretch of a vocal, the same performance, two target voices — lo
 
 The page also carries the finished mixes with the instrumental, if you'd rather hear a complete cover than a dry vocal.
 
-### What Voxril is
+### What Voxune is
 
-Voxril is a **desktop AI voice studio** for macOS and Windows: covers, stems and live singing in
+Voxune is a **desktop AI voice studio** for macOS and Windows: covers, stems and live singing in
 one app. It runs the RVC v2 (Retrieval-based Voice Conversion) pipeline locally to turn a song into
 a cover sung in a voice you trained yourself. What it does:
 
 - **One-click covers** — vocal separation → voice conversion → merge, in a single run
 - **One-click stems** — split any song into `vocals` and `instrumental` (BS-RoFormer or MDX-Net), one file or a whole folder
-- **Live singing** — sing through your mic while Voxril retunes it to the melody of the backing track in real time, with synced lyrics and a floating desktop lyric window
+- **Live singing** — sing through your mic while Voxune retunes it to the melody of the backing track in real time, with synced lyrics and a floating desktop lyric window
 - **Your own voice** — train from 10–30 minutes of clean vocals, or import an existing `G_*.pth`
 - **Fully local** — no account, no upload, no per-song fee; only first-launch setup and optional lyric search use the network
 
@@ -81,7 +81,7 @@ output library. Open source under the Apache License 2.0, including commercial u
 
 ## 🎬 Your first cover
 
-Voxril opens on **一键翻唱 (Cover)**. One button runs the whole pipeline: separate the vocals, convert them to your voice, merge the track back together.
+Voxune opens on **一键翻唱 (Cover)**. One button runs the whole pipeline: separate the vocals, convert them to your voice, merge the track back together.
 
 **You need one voice first** — either [train your own](#-make-it-sound-like-you) from 10–30 minutes of recordings, or import a `G_*.pth` in **模型管理 (Models)**. After that, every new song is one click.
 
@@ -169,17 +169,17 @@ Live mode is a real-time chain, not a conversion job: your microphone → F0 det
 
 ## 📥 Install it (first time only)
 
-1. Download the installer from [Releases](https://github.com/Harrison-Yuan/Voxril/releases): `.dmg` for macOS (drag **Voxril** into **Applications**) or `x64-setup.exe` for Windows, then open it.
+1. Download the installer from [Releases](https://github.com/Harrison-Yuan/Voxril/releases): `.dmg` for macOS (drag **Voxune** into **Applications**) or `x64-setup.exe` for Windows, then open it.
 
-   > **Windows installer**: the wizard follows the system language (Chinese / English) and lets you change the install folder on the **Choose Install Location** page (default `%LOCALAPPDATA%\Voxril`; any folder such as `D:\Apps\Voxril` works without administrator rights). The data folder (Python environment + models) is confirmed on **first launch** and follows the install folder by default.
+   > **Windows installer**: the wizard follows the system language (Chinese / English) and lets you change the install folder on the **Choose Install Location** page (default `%LOCALAPPDATA%\Voxune`; any folder such as `D:\Apps\Voxune` works without administrator rights). The data folder (Python environment + models) is confirmed on **first launch** and follows the install folder by default.
 
 2. If macOS refuses to open it (this happens with unsigned builds), paste this into Terminal (`⌘ + Space` → type `Terminal`):
 
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Voxril.app
+   xattr -dr com.apple.quarantine /Applications/Voxune.app
    ```
 
-3. On first launch Voxril asks you to **confirm the data folder** that holds the Python environment and base models (~5 GB). The default is `<install folder>\data` on Windows (so installing on `D:` keeps everything on `D:`) and `~/Library/Application Support/com.rvc.webui` on macOS; the dialog shows the free space on that drive — move it elsewhere if `C:` is tight. Upgrading from an older version keeps the existing folder and never re-downloads.
+3. On first launch Voxune asks you to **confirm the data folder** that holds the Python environment and base models (~5 GB). The default is `<install folder>\data` on Windows (so installing on `D:` keeps everything on `D:`) and `~/Library/Application Support/com.rvc.webui` on macOS; the dialog shows the free space on that drive — move it elsewhere if `C:` is tight. Upgrading from an older version keeps the existing folder and never re-downloads.
 4. Everything else sets itself up — it creates the bundled Python environment and downloads the models (~1 GB). Progress is shown in the app; **don't quit while it's running**. If downloads stall (common on networks where `huggingface.co` or PyPI is slow), open **设置 (Settings) → 模型与依赖下载源**: pick **国内镜像** for models and **清华镜像** for Python packages. Interrupted model downloads resume from the breakpoint when you retry.
 5. Open **模型管理 (Models)** — every row should be a green **已就绪**. Anything red needs a click on **下载**. The workspace lives in `workspace/` under your data folder; **设置 (Settings)** has a button to open it.
 
@@ -189,7 +189,7 @@ Live mode is a real-time chain, not a conversion job: your microphone → F0 det
 
 ## 🎤 Make it sound like *you*
 
-A cover can only sound like a voice Voxril knows: train your own, or import someone else's `.pth`. Training is a one-time job.
+A cover can only sound like a voice Voxune knows: train your own, or import someone else's `.pth`. Training is a one-time job.
 
 1. **Record inside the app (recommended)**: open **训练模型 (Train)** and click **录制我的声音 (Record my voice)** in step 1. Read along for 10–20 minutes; the wizard checks your mic, noise floor and clipping, then fills in the dataset path for you.
 2. **Or import existing recordings**: prepare 10–30 minutes of clean vocals in one folder (e.g. `Desktop/my voice`) and click **选择文件夹 (Choose Folder)** in step 1. Either way: no music, no echo, no obvious noise.
@@ -231,15 +231,15 @@ Five words that appear everywhere in the app:
 
 | Question | Answer |
 |---|---|
-| Do I need to install Python? | No — Voxril ships its own runtime. If first-time setup was interrupted, just restart the app |
+| Do I need to install Python? | No — Voxune ships its own runtime. If first-time setup was interrupted, just restart the app |
 | macOS won't open the app | Use the Terminal line above, or right-click the icon → **Open** |
 | Can I install to another drive on Windows? | Yes — change the folder on the **Choose Install Location** page of the installer |
 | Where are data, models and the Python environment stored? | You confirm this on first launch. Default: the `data/` folder inside the install directory on Windows (install on `D:` and everything stays there), `~/Library/Application Support/com.rvc.webui` on macOS. Upgrades keep using the existing data folder — no re-download |
-| What if the install folder is read-only? | Voxril asks you to pick another data folder before installing anything (prefer a non-system drive, 20 GB free). It never silently puts several GB on `C:` |
+| What if the install folder is read-only? | Voxune asks you to pick another data folder before installing anything (prefer a non-system drive, 20 GB free). It never silently puts several GB on `C:` |
 | `C:` is full — can I move data to `D:`? | Yes. Settings → Data folder → Change location copies the existing environment and models (~5 GB), removes the old folder right away, then restart to apply |
 | Does uninstalling delete my models? | No. Uninstall only removes program files; models and the Python environment in `data/` are kept. Delete them manually if you want the space back |
 | Model download stalls or fails | **设置 → 模型与依赖下载源** → choose **国内镜像** for models; downloads resume from where they stopped, and a failed source falls back to the next one |
-| Python setup is slow or times out | **设置 → Python 依赖源** → **清华镜像** (or Aliyun), then restart Voxril |
+| Python setup is slow or times out | **设置 → Python 依赖源** → **清华镜像** (or Aliyun), then restart Voxune |
 | How long does training take? | Depends on your data and hardware; it's long — start it before bed |
 | Can I stop halfway? | Training resumes from the last checkpoint; don't quit during the first model download |
 | The result sounds off-key | Set **变调** back to 0, then try ±1; if it still sounds odd, lower **检索特征比例** |
@@ -328,7 +328,7 @@ Output: your retuned voice plus the instrumental, played live through the monito
 
 ## 💡 Why not just use a cloud voice service?
 
-| The usual pain | Voxril |
+| The usual pain | Voxune |
 |---|---|
 | Monthly fees, and your audio is uploaded | Free and open source, fully offline |
 | RVC lives in a Gradio page stitched together with scripts and ffmpeg | One native app: separate → convert → merge → export |
@@ -343,7 +343,7 @@ Output: your retuned voice plus the instrumental, played live through the monito
 
 ## ❓ FAQ
 
-**Is Voxril free?**
+**Is Voxune free?**
 Yes — [Apache License 2.0](LICENSE). Free to use, modify and redistribute, commercially included. What the license does not cover is the song and the singer; see below.
 
 **Does it upload my audio or my voice model?**
@@ -362,7 +362,7 @@ No. CPython 3.12 ships with the app. macOS uses PyTorch MPS on unified memory; t
 Open **训练模型 (Train)** and click **录制我的声音 (Record my voice)** in step 1: a teleprompter walks you through 10–20 minutes, checks your mic, noise floor and clipping, and fills in the dataset path for you. If you record elsewhere, use a quiet room, no music or reverb, keep the mic 15–20 cm away, and stay with the same mic and distance across sessions.
 
 **How is this different from RVC WebUI?**
-Same RVC v2 conversion core. Voxril wraps it in a native app: one-click separate → convert → merge, a model manager, and an output library — instead of a Gradio page stitched together with scripts and manual ffmpeg.
+Same RVC v2 conversion core. Voxune wraps it in a native app: one-click separate → convert → merge, a model manager, and an output library — instead of a Gradio page stitched together with scripts and manual ffmpeg.
 
 **Can I back up or move my trained voice?**
 Yes. Voices are ordinary `G_*.pth` files; import them in **模型管理 (Models)**. Keep the `.pth` as your backup — retraining is never required to reuse a voice.
@@ -373,14 +373,14 @@ Yes. Voice conversion changes timbre and pitch, not lyrics, so it is language-ag
 **Can I get stems without making a cover?**
 Yes. **人声分离 (Separate)** is a standalone one-click job: it writes a `vocals` file and an `instrumental` file per song, in FLAC by default.
 
-**Can I use Voxril for livestreaming?**
+**Can I use Voxune for livestreaming?**
 Yes. **AI 直播唱歌 (Live)** retunes your mic in real time against a separated song and plays the result with the backing track. Choose your broadcasting app's virtual audio device as the **监听/输出** target — on macOS, BlackHole is the usual bridge.
 
 **Can I publish the covers I make, or use them commercially?**
 The app license covers the software only — it grants no rights to the song or to the person whose voice you cloned. Clear both before publishing anything. See [Usage boundaries & disclaimer](docs/disclaimer.md).
 
 **macOS says the app is damaged or can't be verified.**
-The DMG is currently unsigned. Run `xattr -dr com.apple.quarantine /Applications/Voxril.app` once, then open it normally.
+The DMG is currently unsigned. Run `xattr -dr com.apple.quarantine /Applications/Voxune.app` once, then open it normally.
 
 ---
 
@@ -449,7 +449,7 @@ Prerequisites: Rust toolchain, Node 20+, pnpm 10+, Python 3.10+ (for development
 
 ```bash
 git clone https://github.com/Harrison-Yuan/Voxril.git
-cd Voxril
+cd Voxune
 
 # Bundled Python runtime (not committed; fetched once for packaging)
 bash tools/fetch_python_runtime.sh
@@ -503,7 +503,7 @@ pnpm build  # bumps the patch version, then builds the .dmg
 
 ## 🤝 Contributing
 
-Voxril is developed in the open and pull requests are genuinely welcome — including small ones.
+Voxune is developed in the open and pull requests are genuinely welcome — including small ones.
 
 | I want to… | Start here |
 |---|---|
@@ -540,9 +540,9 @@ Two things it does **not** give you:
 - **The song and the singer.** The license covers the software only. Publishing a cover still requires the rights to the composition, to the original recording, and to the voice you imitated. Clear those yourself.
 - **Upstream components.** Files derived from RVC keep their original MIT terms, reproduced in [`LICENSE-RVC`](LICENSE-RVC); audio-slicer is MIT as well. The bundled FFmpeg and Python runtime, and the model weights downloaded at runtime, each follow their own licenses — the full list is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-The name "Voxril" and its logo are not granted by this license.
+The name "Voxune" and its logo are not granted by this license.
 
-Voxril was previously released under PolyForm Noncommercial 1.0.0 and was relicensed to Apache-2.0 in December 2026.
+Voxune was previously released under PolyForm Noncommercial 1.0.0 and was relicensed to Apache-2.0 in December 2026.
 
 Usage boundaries, the third-party rights you still need to clear, and the full disclaimer live in [`docs/disclaimer.md`](docs/disclaimer.md). That document adds no restriction to Apache-2.0.
 
@@ -554,6 +554,6 @@ Usage boundaries, the third-party rights you still need to clear, and the full d
 
 [![Star History](https://api.star-history.com/svg?repos=Harrison-Yuan/Voxril&type=Date)](https://star-history.com/#Harrison-Yuan/Voxril&Date)
 
-### ⭐ If Voxril is useful to you, star the repo. It helps more people find it.
+### ⭐ If Voxune is useful to you, star the repo. It helps more people find it.
 
 </div>

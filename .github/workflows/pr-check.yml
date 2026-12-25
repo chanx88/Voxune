@@ -56,6 +56,6 @@ jobs:
           workspaces: src-tauri
 
       - run: cargo test
-        # 内核（crates/voxril-core + voxril-media）是共享层，
+        # 内核（crates/voxune-core + voxune-media）是共享层，
         # 它的测试必须由本仓 CI 守住，否则一次内核改动会静默破坏上层功能
       - run: cargo check --manifest-path src-tauri/Cargo.toml

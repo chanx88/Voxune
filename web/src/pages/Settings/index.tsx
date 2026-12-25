@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Input, Button, message, Alert, Select, Modal, Space, Spin, Progress, Slider } from 'antd'
+import { Input, Button, message, Alert, Select, Modal, Space, Spin, Progress, Slider, Segmented } from 'antd'
 import {
   FolderOpenOutlined,
   SaveOutlined,
@@ -13,6 +13,7 @@ import {
   SwapOutlined,
   CompassOutlined,
   FileTextOutlined,
+  BgColorsOutlined,
 } from '@ant-design/icons'
 import { invoke } from '@tauri-apps/api/core'
 import { getVersion } from '@tauri-apps/api/app'
@@ -32,6 +33,7 @@ import { storageApi } from '@/api/storage'
 import type { StorageReport } from '@/api/storage'
 import { useI18n, type Lang } from '../../i18n'
 import { formatBytes } from '@/lib/formatBytes'
+import { useThemeStore, type ThemeMode } from '@/store/themeStore'
 
 /** 下载源选项，顺序即设置页展示顺序。 */
 const SOURCE_OPTIONS: { value: DownloadSource; labelKey: string }[] = [
@@ -52,6 +54,9 @@ const PIP_SOURCE_OPTIONS: { value: PipSource; labelKey: string }[] = [
 
 export default function SettingsPage() {
   const { t, lang, setLang } = useI18n()
+  const themeMode = useThemeStore((s) => s.mode)
+  const resolvedTheme = useThemeStore((s) => s.resolved)
+  const setThemeMode = useThemeStore((s) => s.setMode)
   const [workspace, setWorkspace] = useState('')
   const [fetching, setFetching] = useState(true)
 
@@ -338,6 +343,28 @@ export default function SettingsPage() {
             ]}
           />
           <p style={{ fontSize: 12, color: 'var(--color-text-tertiary)', margin: '8px 0 0' }}>{t('settings.language_hint')}</p>
+        </div>
+      </div>
+
+      {/* Appearance Card */}
+      <div className="ant-card" style={{ padding: 0, marginBottom: 20 }}>
+        <div style={{ padding: '12px 20px', borderBottom: '1px solid var(--color-border-subtle)', display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600 }}>
+          <BgColorsOutlined />
+          {t('settings.appearance')}
+        </div>
+        <div style={{ padding: 20 }}>
+          <Segmented
+            value={themeMode}
+            onChange={(value) => setThemeMode(value as ThemeMode)}
+            options={[
+              { value: 'system', label: t('settings.theme_system') },
+              { value: 'light', label: t('settings.theme_light') },
+              { value: 'dark', label: t('settings.theme_dark') },
+            ]}
+          />
+          <p style={{ fontSize: 12, color: 'var(--color-text-tertiary)', margin: '10px 0 0' }}>
+            {t('settings.theme_hint', { current: resolvedTheme === 'dark' ? t('settings.theme_dark') : t('settings.theme_light') })}
+          </p>
         </div>
       </div>
 

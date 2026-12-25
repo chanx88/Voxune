@@ -45,7 +45,7 @@ def load_audio(file, sr):
     if not os.path.exists(file):
         raise RuntimeError(f"音频文件不存在: {file}")
 
-    bin_path = os.environ.get("VOXRIL_BIN", "voxril")
+    bin_path = os.environ.get("VOXRIL_BIN", "voxune")
     try:
         result = subprocess.run(
             [bin_path, "decode-audio", "--input", file, "--sr", str(sr)],
@@ -62,7 +62,7 @@ def load_audio(file, sr):
         return audio
     except FileNotFoundError:
         raise RuntimeError(
-            f"找不到 voxril 可执行文件: {bin_path}"
+            f"找不到 voxune 可执行文件: {bin_path}"
         )
     except subprocess.TimeoutExpired:
         raise RuntimeError("音频解码超时 (30s)")

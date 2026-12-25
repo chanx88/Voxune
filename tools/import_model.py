@@ -70,7 +70,7 @@ def download(url: str, dest_dir: Path) -> Path:
     dest = dest_dir / filename
 
     log("开始下载模型...")
-    req = urllib.request.Request(url, headers={"User-Agent": "Voxril/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Voxune/1.0"})
     with urllib.request.urlopen(req, timeout=60) as resp, open(dest, "wb") as f:
         total = int(resp.headers.get("Content-Length") or 0)
         done = 0
@@ -169,7 +169,7 @@ def main() -> None:
     workspace = Path(workspace_root).expanduser()
     log(f"导入目标: {model_name}")
 
-    with tempfile.TemporaryDirectory(prefix="voxril_import_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="voxune_import_") as tmp:
         tmp_dir = Path(tmp)
         work_dir = tmp_dir / "src"
         work_dir.mkdir()

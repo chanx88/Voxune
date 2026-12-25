@@ -7,6 +7,7 @@ import { listen } from '@tauri-apps/api/event'
 import './styles/antd-overrides.css'
 import AppLayout from './components/AppLayout'
 import CoverPage from './pages/Cover'
+import PlayerPage from './pages/Player'
 import TrainPage from './pages/Train'
 import InferPage from './pages/Infer'
 import UVRPage from './pages/UVR'
@@ -14,7 +15,8 @@ import LiveSingingPage from './pages/LiveSinging'
 import DesktopLyricsPage from './pages/DesktopLyrics'
 import SettingsPage from './pages/Settings'
 import ModelsPage from './pages/Models'
-import { antdTokens, antdComponentTokens } from './styles/tokens'
+import { getAntdTokens, getAntdComponentTokens, darkThemePalette, lightThemePalette } from './styles/tokens'
+import { initThemeSync, useThemeStore } from './store/themeStore'
 import { initModelDownloadSync } from './store/modelDownloadStore'
 import { LocaleProvider, useI18n, type Lang } from './i18n'
 
@@ -38,6 +40,12 @@ function TauriEventRouter() {
 
 function AppInner() {
   const { lang } = useI18n()
+  const resolvedTheme = useThemeStore((s) => s.resolved)
+  const palette = resolvedTheme === 'dark' ? darkThemePalette : lightThemePalette
+
+  useEffect(() => {
+    initThemeSync()
+  }, [])
 
   // 全局订阅模型下载事件：进入模型页即可看到正在进行的下载进度
   useEffect(() => {
@@ -48,9 +56,9 @@ function AppInner() {
     <ConfigProvider
       locale={antdLocales[lang]}
       theme={{
-        algorithm: theme.darkAlgorithm,
-        token: antdTokens,
-        components: antdComponentTokens,
+        algorithm: resolvedTheme === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
+        token: getAntdTokens(palette),
+        components: getAntdComponentTokens(palette),
       }}
     >
       <BrowserRouter>
@@ -64,6 +72,7 @@ function AppInner() {
               <Routes>
                 <Route path="/" element={<CoverPage />} />
                 <Route path="/cover" element={<CoverPage />} />
+                <Route path="/player" element={<PlayerPage />} />
                 <Route path="/train" element={<TrainPage />} />
                 <Route path="/infer" element={<InferPage />} />
                 <Route path="/uvr" element={<UVRPage />} />

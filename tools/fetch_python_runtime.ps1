@@ -7,8 +7,8 @@
 # 运行时体积较大且版本固定，不进入 git；本地打包前执行本脚本即可。
 $ErrorActionPreference = "Stop"
 
-$PbTag = if ($env:VOXRIL_PYTHON_TAG) { $env:VOXRIL_PYTHON_TAG } else { "20261124" }
-$PyVersion = if ($env:VOXRIL_PYTHON_VERSION) { $env:VOXRIL_PYTHON_VERSION } else { "3.12.16" }
+$PbTag = if ($env:VOXUNE_PYTHON_TAG) { $env:VOXUNE_PYTHON_TAG } else { "20261124" }
+$PyVersion = if ($env:VOXUNE_PYTHON_VERSION) { $env:VOXUNE_PYTHON_VERSION } else { "3.12.16" }
 
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $Dest = Join-Path $Root "src-tauri/bin/windows-x64/python"
@@ -23,7 +23,7 @@ if (Test-Path $Marker) {
 $Asset = "cpython-$PyVersion+$PbTag-x86_64-pc-windows-msvc-install_only.tar.gz"
 $Url = "https://github.com/astral-sh/python-build-standalone/releases/download/$PbTag/$($Asset.Replace('+', '%2B'))"
 
-$Tmp = Join-Path $env:TEMP ("voxril-python-" + [guid]::NewGuid().ToString("N"))
+$Tmp = Join-Path $env:TEMP ("voxune-python-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force -Path $Tmp | Out-Null
 try {
   $Archive = Join-Path $Tmp "python.tar.gz"

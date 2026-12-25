@@ -32,9 +32,9 @@ export function SiteHeader() {
       )}
     >
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <a href="#top" className="flex items-center gap-2.5" aria-label="Voxril">
+        <a href="#top" className="flex items-center gap-2.5" aria-label="Voxune">
           <VoxMark size={28} />
-          <span className="text-lg font-semibold tracking-tight text-ink-primary">Voxril</span>
+          <span className="text-lg font-semibold tracking-tight text-ink-primary">Voxune</span>
         </a>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label={t.a11y.mainNav}>

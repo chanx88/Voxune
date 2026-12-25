@@ -8,13 +8,24 @@
 
 use serde::Serialize;
 
+/// 词级时间戳；普通行级 LRC 的 `words` 为空，由前端按行时长估算。
+#[derive(Debug, Clone, Serialize)]
+pub struct LrcWord {
+    pub text: String,
+    pub start_secs: f64,
+    pub end_secs: f64,
+}
+
 /// 单行歌词
 #[derive(Debug, Clone, Serialize)]
 pub struct LrcLine {
     /// 时间戳（秒）
     pub time_secs: f64,
-    /// 歌词文本
+    /// 歌词文本（已移除词级标签）
     pub text: String,
+    /// 增强 LRC 的词 / 字时间戳；普通 LRC 为空。
+    #[serde(default)]
+    pub words: Vec<LrcWord>,
 }
 
 /// 歌词文件完整数据
@@ -57,15 +68,21 @@ impl LrcData {
                 continue;
             }
 
-            let text = remaining.trim().to_string();
+            let (text, words) = parse_enhanced_words(remaining, timestamps[0]);
             if text.is_empty() {
                 continue;
             }
 
-            for ts in timestamps {
+            for ts in &timestamps {
                 lines.push(LrcLine {
-                    time_secs: ts,
+                    time_secs: *ts,
                     text: text.clone(),
+                    // 多时间戳行共用同一组词间相对时间；每个实例按自己的行起点平移。
+                    words: words.iter().map(|w| LrcWord {
+                        text: w.text.clone(),
+                        start_secs: w.start_secs - timestamps[0] + *ts,
+                        end_secs: w.end_secs - timestamps[0] + *ts,
+                    }).collect(),
                 });
             }
         }
@@ -141,6 +158,102 @@ impl LrcData {
     }
 }
 
+/// 解析增强 LRC 的 `<mm:ss.xx>` / `<mm:ss.xxx>` 词级标签。
+///
+/// 首个人声标签之前的文本作为行内前奏；最后一个词没有结束标签时，
+/// 先给它一个很小的兜底时长，前端还会依据下一行时间修正整行结束时间。
+fn parse_enhanced_words(remaining: &str, line_start: f64) -> (String, Vec<LrcWord>) {
+    let mut clean = String::new();
+    let mut words = Vec::new();
+    let mut cursor = 0usize;
+    // 第一个词标签之前若有文本，把它作为从行首开始的前缀。
+    let mut current_start: Option<f64> = Some(line_start);
+    let mut pending_text = String::new();
+    let mut has_word_tag = false;
+
+    while cursor < remaining.len() {
+        let Some(open_rel) = remaining[cursor..].find('<') else {
+            let tail = &remaining[cursor..];
+            clean.push_str(tail);
+            if current_start.is_some() {
+                pending_text.push_str(tail);
+            }
+            break;
+        };
+        let open = cursor + open_rel;
+        let before = &remaining[cursor..open];
+        clean.push_str(before);
+        if current_start.is_some() {
+            pending_text.push_str(before);
+        }
+
+        let Some(close_rel) = remaining[open + 1..].find('>') else {
+            let tail = &remaining[open..];
+            clean.push_str(tail);
+            if current_start.is_some() {
+                pending_text.push_str(tail);
+            }
+            break;
+        };
+        let close = open + 1 + close_rel;
+        let tag = &remaining[open + 1..close];
+
+        if let Some(start) = parse_lrc_timestamp(tag) {
+            has_word_tag = true;
+            if let Some(previous_start) = current_start.take() {
+                let text = pending_text.trim().to_string();
+                if !text.is_empty() {
+                    words.push(LrcWord {
+                        text,
+                        start_secs: previous_start,
+                        end_secs: start.max(previous_start),
+                    });
+                }
+            }
+            current_start = Some(start);
+            pending_text.clear();
+        } else {
+            // 非时间戳尖括号按普通歌词保留，避免误删文本。
+            clean.push_str(&remaining[open..=close]);
+            if current_start.is_some() {
+                pending_text.push_str(&remaining[open..=close]);
+            }
+        }
+        cursor = close + 1;
+    }
+
+    if let Some(start) = current_start {
+        let text = pending_text.trim().to_string();
+        if !text.is_empty() {
+            words.push(LrcWord {
+                text,
+                start_secs: start,
+                end_secs: start + 0.25,
+            });
+        }
+    }
+
+    let clean = clean.trim().to_string();
+    if !has_word_tag {
+        return (clean, Vec::new());
+    }
+    let has_valid_words = words.iter().any(|w| !w.text.is_empty());
+    if !has_valid_words {
+        return (clean, Vec::new());
+    }
+
+    // 部分增强 LRC 以 <00:00.00> 开头但没有实际词内容；过滤越界到上一行之前的标签。
+    let words = words.into_iter()
+        .filter(|w| w.end_secs >= line_start && w.start_secs >= 0.0)
+        .map(|mut w| {
+            w.start_secs = w.start_secs.max(line_start);
+            w.end_secs = w.end_secs.max(w.start_secs);
+            w
+        })
+        .collect();
+    (clean, words)
+}
+
 /// 解析 LRC 时间戳 [mm:ss.xx] 或 [mm:ss.xx-N]（网易云格式）
 fn parse_lrc_timestamp(ts: &str) -> Option<f64> {
     let ts = ts.trim();
@@ -194,6 +307,26 @@ mod tests {
         assert_eq!(data.find_line_at(4.0), (1, 2));
         assert_eq!(data.find_line_at(5.0), (2, -1));
         assert_eq!(data.find_line_at(10.0), (2, -1));
+    }
+
+    #[test]
+    fn test_parse_enhanced_word_timestamps() {
+        let lrc = "[00:01.00]<00:01.00>你<00:01.50>好<00:02.00>世界<00:03.00>\n";
+        let data = LrcData::parse(lrc);
+        assert_eq!(data.lines.len(), 1);
+        assert_eq!(data.lines[0].text, "你好世界");
+        assert_eq!(data.lines[0].words.len(), 3);
+        assert_eq!(data.lines[0].words[0].text, "你");
+        assert!((data.lines[0].words[0].start_secs - 1.0).abs() < 0.001);
+        assert!((data.lines[0].words[0].end_secs - 1.5).abs() < 0.001);
+        assert_eq!(data.lines[0].words[2].text, "世界");
+    }
+
+    #[test]
+    fn test_plain_lrc_has_no_words() {
+        let data = LrcData::parse("[00:01.00]普通歌词\n");
+        assert!(data.lines[0].words.is_empty());
+        assert_eq!(data.lines[0].text, "普通歌词");
     }
 
     #[test]

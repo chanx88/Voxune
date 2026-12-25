@@ -178,7 +178,7 @@ export default function LyricsPlayer({ connected, songs, selectedSongName }: Lyr
             {!hasLines && ps.status !== 'stopped' ? (
               <div style={{ textAlign: 'center', color: 'var(--color-text-tertiary)', paddingTop: 100, fontSize: 14 }}>
                 {ps.current_line_index >= 0 && ps.current_line ? (
-                  <div style={{ fontSize: 20, fontWeight: 700, color: '#c084fc' }}>
+                  <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--color-primary-hover)' }}>
                     {ps.current_line}
                   </div>
                 ) : t('lyrics.waiting')}
@@ -191,13 +191,13 @@ export default function LyricsPlayer({ connected, songs, selectedSongName }: Lyr
                     textAlign: 'center',
                     fontSize: isActive ? 20 : 13,
                     fontWeight: isActive ? 700 : 400,
-                    color: isActive ? '#fff' : 'var(--color-text-secondary)',
+                    color: isActive ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
                     padding: isActive ? '10px 12px' : '6px 12px',
                     lineHeight: 1.6, transition: 'all 0.15s ease',
                     borderRadius: isActive ? 8 : 0,
-                    background: isActive ? 'linear-gradient(135deg, rgba(124,58,237,0.25), rgba(167,139,250,0.10))' : 'transparent',
+                    background: isActive ? 'var(--color-lyric-active-bg)' : 'transparent',
                     borderBottom: i < lines.length - 1 ? '1px solid var(--color-border-subtle)' : 'none',
-                    ...(isActive ? { textShadow: '0 0 20px rgba(192,132,252,0.5)', margin: '4px 0' } : {}),
+                    ...(isActive ? { textShadow: '0 0 20px var(--color-lyric-shadow)', margin: '4px 0' } : {}),
                   }}>
                     {line.text}
                   </div>

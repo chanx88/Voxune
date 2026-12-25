@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>氛围影院 · 精细化设计与功能映射</title>
+<link rel="stylesheet" href="refined.css"/>
+</head>
+<body class="overview">
+<div class="overview-wrap">
+  <div class="overview-kicker">VOXUNE · CINEMA PLAYER / REFINED PROPOSAL</div>
+  <h1>氛围影院 · 精细化设计稿</h1>
+  <p class="overview-intro">在 01 方案上继续深化：保留封面氛围与歌词主舞台，补齐宣传图管理、当前队列、持久歌单、批量操作和全部现有功能入口。以下为独立视觉提案，尚未修改产品源码。</p>
+  <div class="overview-actions"><a href="player.html?screen=main">打开可交互设计稿 →</a><a class="secondary" href="01-main.png">查看主界面 PNG</a><a class="secondary" href="02-queue.png">队列管理</a><a class="secondary" href="03-playlists.png">歌单管理</a></div>
+
+  <div class="overview-grid">
+    <section class="overview-card wide"><h2>01 · 主播放界面</h2><p>278px 宣传图、歌曲信息与操作集中在左侧；歌词在右侧独立滚动。顶部保留刷新和音乐管理，底部仅保留播放必需控件。</p><a class="image-link" href="01-main.png"><img src="01-main.png" alt="氛围影院主界面精修稿"/></a></section>
+    <section class="overview-card"><h2>02 · 当前播放队列</h2><p>拖动排序、下一首播放、清空队列、保存为歌单。移除队列不会删除音频。</p><a class="image-link" href="02-queue.png"><img src="02-queue.png" alt="当前队列设计稿"/></a></section>
+    <section class="overview-card"><h2>03 · 歌单管理</h2><p>自建歌单、我喜欢的自动收藏、封面拼图、播放全部和添加作品。</p><a class="image-link" href="03-playlists.png"><img src="03-playlists.png" alt="歌单管理设计稿"/></a></section>
+    <section class="overview-card"><h2>04 · 歌单详情与排序</h2><p>拖动调整歌单内顺序；“移出歌单”与“删除本地作品”分开。</p><a class="image-link" href="04-playlist-detail.png"><img src="04-playlist-detail.png" alt="歌单详情设计稿"/></a></section>
+    <section class="overview-card"><h2>05 · 宣传图设置</h2><p>手动图片、同目录封面、内嵌封面和品牌缺省图的优先级明确；不重写音频文件。</p><a class="image-link" href="05-artwork.png"><img src="05-artwork.png" alt="宣传图设置设计稿"/></a></section>
+    <section class="overview-card"><h2>06 · 无图与无歌词状态</h2><p>缺省图使用歌曲首字与品牌唱片纹理，无歌词时保留搜索、导入和播放。</p><a class="image-link" href="06-fallback.png"><img src="06-fallback.png" alt="缺省封面与无歌词设计稿"/></a></section>
+    <section class="overview-card"><h2>07 · 加入歌单</h2><p>支持多选歌单、新建并添加；星标收藏仍保持独立自动歌单。</p><a class="image-link" href="07-playlist-picker.png"><img src="07-playlist-picker.png" alt="加入歌单弹窗设计稿"/></a></section>
+  </div>
+
+  <div class="overview-grid">
+    <section class="overview-card wide"><h2>功能不缺失 · 入口映射</h2><p>视觉精简不等于删除功能。高频操作直接显示，低频但必要的文件操作收入“⋯”，并提供明确提示。</p>
+      <table class="mapping"><thead><tr><th>功能</th><th>新设计中的位置 / 行为</th></tr></thead><tbody>
+        <tr><td>播放 / 暂停 / 上下首</td><td>底部主控制栏；键盘与媒体键行为沿用现有实现。</td></tr>
+        <tr><td>进度拖动 / 时间</td><td>底部顶部细进度条，显示当前时间与总时长。</td></tr>
+        <tr><td>音量 / 静音 / 循环模式</td><td>底部右侧音量；循环按钮切换列表循环、单曲循环、随机播放，保留 tooltip 与 aria-label。</td></tr>
+        <tr><td>作品搜索 / 排序 / 星标筛选</td><td>“队列与歌单”抽屉 → 全部作品；支持最新、最早、歌名、时长。</td></tr>
+        <tr><td>刷新作品 / 作品计数</td><td>主界面右上角刷新；全部作品标签和筛选结果显示数量。</td></tr>
+        <tr><td>星标 / 定稿 / 定位 / 复制路径</td><td>歌曲下方星标和常用定位；“⋯”内提供定稿、复制路径；队列每行也有相同菜单。</td></tr>
+        <tr><td>删除本地作品</td><td>仅在“⋯”危险操作区，保留二次确认；明确是否同时删除磁盘文件，队列/歌单移除不等于删除。</td></tr>
+        <tr><td>歌词搜索 / 导入 / 偏移</td><td>歌词标题右侧：在线搜索、导入 LRC、提前 0.5s、延后 0.5s、当前偏移和重置。</td></tr>
+        <tr><td>逐行 / 逐字 / 自动滚动</td><td>当前行渐变高亮；底部标识增强 LRC 或普通 LRC 估算；手动滚动后显示“恢复自动滚动”。</td></tr>
+        <tr><td>错误 / 空状态 / 会话恢复</td><td>底部上方错误条和“重新加载”；无作品、搜索无结果、队列空、无歌词均有对应状态；恢复歌曲位置但不自动播放。</td></tr>
+        <tr><td>宣传图（新增）</td><td>封面“更换宣传图”与单曲菜单；本地图片关联，不修改原始音频。</td></tr>
+        <tr><td>当前队列（增强）</td><td>查看、拖动排序、移除、清空、下一首播放、保存为歌单；队列变更只影响播放顺序。</td></tr>
+        <tr><td>歌单管理（新增）</td><td>新建、重命名、删除、添加/移除作品、拖动排序、播放全部、随机播放、封面设置与持久化。</td></tr>
+      </tbody></table>
+    </section>
+    <section class="overview-card"><h2>宣传图与缺省图规则</h2><div class="feature-grid">
+      <div class="feature"><b>1. 手动指定</b><p>用户选择的本地图片优先，按音频完整路径关联；支持 JPG / PNG / WebP，建议正方形 ≥1200px。</p></div>
+      <div class="feature"><b>2. 同目录图片</b><p>优先与音频同名图片，其次目录 cover / folder 图片；读取失败自动进入下一级。</p></div>
+      <div class="feature"><b>3. 音频内嵌封面</b><p>作为后续增强，通过 Rust 读取 ID3 / FLAC 图片；只读，不重写标签。首版可先不实现。</p></div>
+      <div class="feature"><b>4. 品牌缺省图</b><p>深紫渐变、唱片纹理和歌曲名首字；无歌名时使用 Voxune V。不同作品保持同一视觉语言。</p></div>
+    </div></section>
+    <section class="overview-card"><h2>数据与实施边界（建议）</h2><div class="feature-grid">
+      <div class="feature"><b>队列 ≠ 歌单</b><p>当前队列沿用会话状态；歌单是独立持久集合，保存作品路径、手动顺序、创建时间和封面关联。</p></div>
+      <div class="feature"><b>文件移动 / 定稿</b><p>沿用歌词关联迁移思路，定稿移动音频时同步迁移歌单与封面路径；失效作品标记缺失，不自动删除记录。</p></div>
+      <div class="feature"><b>首版范围</b><p>歌单本地持久化、手动排序、多选加入、封面选择与缺省图；在线歌单、账号同步、协作和智能推荐不在本期。</p></div>
+      <div class="feature"><b>响应式与主题</b><p>桌面沉浸模式优先；窄窗口缩小封面、歌词下移，抽屉全屏。浅色主题使用同一布局与语义变量，不只做反色。</p></div>
+    </div></section>
+  </div>
+  <div class="overview-note"><b>待你确认的设计点：</b>① 是否采用“队列 / 全部作品 / 歌单”三合一右侧抽屉；② 歌单封面使用自动四格拼图，还是强制手动封面；③ 内嵌封面读取是否纳入首版。确认后才会进入产品代码实施，并更新验收文档与回归测试。</div>
+</div>
+</body>
+</html>

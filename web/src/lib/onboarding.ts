@@ -7,9 +7,9 @@ import { coverApi } from '@/api/cover'
 import { useModelDownloadStore } from '@/store/modelDownloadStore'
 
 /** 面板「不再提示」标记。清掉即可重新看到引导（设置页有入口）。 */
-const DISMISS_KEY = 'voxril-onboarding-dismissed'
+const DISMISS_KEY = 'voxune-onboarding-dismissed'
 /** 首启向导看过标记。只弹一次，但同样可以从设置页重开。 */
-const WELCOME_KEY = 'voxril-onboarding-welcomed'
+const WELCOME_KEY = 'voxune-onboarding-welcomed'
 
 /**
  * 引导只关心核心依赖，其余 MDX 人声模型属于可选项。
@@ -126,7 +126,7 @@ export function useOnboardingState(active: boolean): OnboardingState {
 }
 
 /** 向导与面板各自缓存了标记值，靠这个事件同步（标记变了就重读）。 */
-const CHANGE_EVENT = 'voxril-onboarding-change'
+const CHANGE_EVENT = 'voxune-onboarding-change'
 
 function announce(): void {
   window.dispatchEvent(new Event(CHANGE_EVENT))
@@ -159,7 +159,7 @@ export function setWelcomeSeen(value: boolean): void {
 }
 
 /** 设置页「重新查看新手引导」每被点一次写一个标记，向导消费后即清除。 */
-const REOPEN_KEY = 'voxril-onboarding-reopen'
+const REOPEN_KEY = 'voxune-onboarding-reopen'
 
 /** 设置页「重新查看新手引导」：清掉两个标记，下次渲染即重新出现。 */
 export function resetOnboarding(): void {

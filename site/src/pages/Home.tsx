@@ -97,7 +97,7 @@ function AppShot({
           <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/80" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/80" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]/80" />
-          <span className="ml-3 text-[11px] text-ink-tertiary">Voxril</span>
+          <span className="ml-3 text-[11px] text-ink-tertiary">Voxune</span>
         </div>
         <img src={src} alt={alt} className="block w-full" loading="lazy" />
       </div>
@@ -463,7 +463,7 @@ export default function Home() {
                 {t.compare.cloudLabel}
               </div>
               <div className="px-8 py-4 text-xs font-medium uppercase tracking-wider text-brand-300">
-                {t.compare.voxrilLabel}
+                {t.compare.voxuneLabel}
               </div>
             </div>
             {t.compare.rows.map((row, index) => (

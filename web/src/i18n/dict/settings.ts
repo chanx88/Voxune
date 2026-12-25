@@ -10,6 +10,13 @@ export const settings = {
     'settings.src_pypi_tuna': '清华镜像',
     'settings.src_pypi_aliyun': '阿里云镜像',
 
+    // ── 外观卡片 ──
+    'settings.appearance': '外观与主题',
+    'settings.theme_system': '跟随系统',
+    'settings.theme_light': '浅色',
+    'settings.theme_dark': '深色',
+    'settings.theme_hint': '默认跟随 macOS 外观；手动选择后会记住。当前显示：{current}。',
+
     // ── 歌词字幕卡片 ──
     'settings.lyrics_card': '歌词字幕',
     'settings.lyrics_desc': '唱歌时字幕翻得太快跟不上？给每句设一个最短停留时间：只延后切句，不会改变伴奏、音高和录音。',
@@ -157,6 +164,13 @@ export const settings = {
     'settings.src_pypi_official': 'Official PyPI',
     'settings.src_pypi_tuna': 'Tsinghua mirror',
     'settings.src_pypi_aliyun': 'Aliyun mirror',
+
+    // ── Appearance ──
+    'settings.appearance': 'Appearance',
+    'settings.theme_system': 'System',
+    'settings.theme_light': 'Light',
+    'settings.theme_dark': 'Dark',
+    'settings.theme_hint': 'Follows the macOS appearance by default; your manual choice is remembered. Currently: {current}.',
 
     // ── 歌词字幕卡片 ──
     'settings.lyrics_card': 'Lyrics',

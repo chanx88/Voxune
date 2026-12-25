@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Voxune 播放器 · 5 款沉浸式设计稿</title>
+<link rel="stylesheet" href="concepts.css" />
+</head>
+<body data-concept="cinema" class="is-playing">
+<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.2"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M7 5v14M18 6l-8 6 8 6V6Z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M17 5v14M6 6l8 6-8 6V6Z"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5ZM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10v4M22 12h-1"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></symbol>
+</svg>
+
+<div class="design-nav preview-ui">
+  <a href="index.html">← 5 稿总览</a>
+  <span id="concept-label">01 / 05 · 氛围封面影院</span>
+  <div class="design-nav__dots" id="concept-dots"></div>
+</div>
+
+<!-- 01 · CINEMA -->
+<section class="concept concept-cinema" data-view="cinema">
+  <div class="cinema-bg"><img src="assets/rain-cover.png" alt="" /></div>
+  <header class="topbar topbar--overlay">
+    <div class="traffic"><i></i><i></i><i></i></div>
+    <div class="brand"><span class="brand-mark">V</span><b>Voxune</b></div>
+    <nav><span>一键翻唱</span><span class="active">翻唱播放器</span><span>训练模型</span><span>AI 直播唱歌</span><span>模型管理</span><span>人声分离</span></nav>
+    <div class="top-actions"><button class="icon-btn"><svg><use href="#i-list"/></svg></button><button class="icon-btn"><svg><use href="#i-settings"/></svg></button></div>
+  </header>
+  <main class="cinema-stage">
+    <div class="cinema-hero reveal">
+      <div class="cinema-cover"><img src="assets/rain-cover.png" alt="雨停在你的名字里封面" /><span class="cover-badge"><svg><use href="#i-wave"/></svg> 翻唱作品</span></div>
+      <div class="cinema-song">
+        <div class="eyebrow">NOW PLAYING · 01</div>
+        <h1>雨停在你的名字里</h1>
+        <p>Adeline Yeo (HP) · 我的翻唱</p>
+        <div class="song-meta"><span>声音 my_voice</span><span>变调 +0</span><span>03:44</span></div>
+        <div class="song-actions"><button class="pill-btn is-loved"><svg><use href="#i-heart"/></svg> 已收藏</button><button class="icon-btn"><svg><use href="#i-check"/></svg></button><button class="icon-btn"><svg><use href="#i-folder"/></svg></button><button class="icon-btn"><svg><use href="#i-more"/></svg></button></div>
+      </div>
+    </div>
+    <div class="cinema-lyrics reveal reveal--late">
+      <div class="lyric-heading"><span>歌词</span><span class="status-chip"><i></i> 逐字高亮</span></div>
+      <div class="lyric-list">
+        <p>每个字都藏着秘密</p>
+        <p>想你的心，藏在这诗句</p>
+        <p class="active">雨停在你的名字里</p>
+        <p class="active-sub">思念如雨不停息</p>
+        <p>每个音符都是回忆</p>
+        <p>你的名字，是我唯一的诗</p>
+      </div>
+      <div class="lyric-source">FMA 官方歌词 · 时间轴已校准</div>
+    </div>
+  </main>
+  <footer class="cinema-player">
+    <div class="progress progress--top"><span style="--progress:38%"><i></i></span><em>01:25</em><em>03:44</em></div>
+    <div class="now-mini"><img src="assets/rain-cover.png" alt=""/><div><b>雨停在你的名字里</b><span>my_voice · +0</span></div></div>
+    <div class="transport transport--center">
+      <button class="icon-btn"><svg><use href="#i-shuffle"/></svg></button>
+      <button class="icon-btn"><svg><use href="#i-prev"/></svg></button>
+      <button class="play-btn play-btn--glass" data-play><svg><use href="#i-pause"/></svg></button>
+      <button class="icon-btn"><svg><use href="#i-next"/></svg></button>
+      <button class="icon-btn is-on"><svg><use href="#i-repeat"/></svg></button>
+    </div>
+    <div class="player-extra"><button class="icon-btn"><svg><use href="#i-volume"/></svg></button><div class="mini-range"><i style="width:62%"></i></div><button class="queue-btn"><svg><use href="#i-list"/></svg> 队列 <b>12</b></button></div>
+  </footer>
+</section>
+
+<!-- 02 · VINYL -->
+<section class="concept concept-vinyl" data-view="vinyl">
+  <div class="vinyl-grain"></div>
+  <header class="topbar topbar--overlay vinyl-top">
+    <div class="traffic"><i></i><i></i><i></i></div>
+    <div class="brand"><span class="brand-mark">V</span><b>Voxune</b></div>
+    <nav><span>发现</span><span class="active">我的唱片</span><span>翻唱工坊</span><span>直播</span></nav>
+    <div class="top-actions"><span class="listening-status"><i></i> 正在聆听</span><button class="icon-btn"><svg><use href="#i-list"/></svg></button></div>
+  </header>
+  <main class="vinyl-room">
+    <div class="vinyl-heading"><span>YOUR PRIVATE COLLECTION</span><h1>雨夜唱片行</h1><p>把世界关在门外，只留下音乐。</p></div>
+    <div class="vinyl-layout">
+      <div class="turntable">
+        <div class="turntable-topline"><span>VOX-RIL 01</span><span>33⅓ RPM</span></div>
+        <div class="platter-wrap">
+          <div class="platter">
+            <div class="vinyl-disc"><div class="vinyl-label"><img src="assets/rain-cover.png" alt=""/><b>雨停在<br/>你的名字里</b><small>SIDE A · 01</small></div></div>
+            <div class="platter-spindle"></div>
+          </div>
+          <div class="tonearm"><div class="tonearm-base"></div><div class="tonearm-stick"></div><div class="tonearm-head"></div></div>
+        </div>
+        <div class="turntable-display"><span class="eq-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><div><b>雨停在你的名字里</b><small>ADELINE YEO (HP) · MY COVER</small></div><span class="timecode">01:25</span></div>
+        <div class="turntable-controls">
+          <button class="icon-btn"><svg><use href="#i-prev"/></svg></button>
+          <button class="vinyl-play" data-play><svg><use href="#i-pause"/></svg></button>
+          <button class="icon-btn"><svg><use href="#i-next"/></svg></button>
+          <span class="control-separator"></span>
+          <button class="icon-btn is-on"><svg><use href="#i-repeat"/></svg></button>
+          <button class="icon-btn"><svg><use href="#i-volume"/></svg></button>
+          <div class="mini-range mini-range--light"><i style="width:58%"></i></div>
+        </div>
+      </div>
+      <article class="lyric-sleeve">
+        <div class="sleeve-head"><div><small>LYRIC SHEET</small><h2>歌词内页</h2></div><span class="sleeve-number">01 / 12</span></div>
+        <div class="sleeve-song"><img src="assets/rain-cover.png" alt=""/><div><b>雨停在你的名字里</b><span>声音 my_voice · 变调 +0</span></div><button class="icon-btn"><svg><use href="#i-heart"/></svg></button></div>
+        <div class="sleeve-lyrics">
+          <p>每个字都藏着秘密</p>
+          <p>想你的心，藏在这诗句</p>
+          <p class="active">雨停在你的名字里</p>
+          <p>思念如雨不停息</p>
+          <p>每个音符都是回忆</p>
+          <p>你的名字，是我唯一的诗</p>
+        </div>
+        <div class="sleeve-bottom"><span>01:25 / 03:44</span><div class="sleeve-progress"><i style="width:38%"></i></div><button class="text-icon-btn"><svg><use href="#i-list"/></svg> 唱片队列</button></div>
+      </article>
+    </div>
+  </main>
+</section>
+
+<!-- 03 · TYPOGRAPHY -->
+<section class="concept concept-type" data-view="type">
+  <header class="topbar type-top">
+    <div class="traffic"><i></i><i></i><i></i></div>
+    <div class="brand brand--dark"><span class="brand-mark">V</span><b>Voxune</b></div>
+    <nav><span>翻唱</span><span class="active">播放</span><span>作品库</span><span>设置</span></nav>
+    <div class="top-actions"><button class="type-queue"><svg><use href="#i-list"/></svg><span>队列</span><b>12</b></button></div>
+  </header>
+  <main class="type-stage">
+    <div class="type-track">
+      <img src="assets/rain-cover.png" alt=""/>
+      <div><h1>雨停在你的名字里</h1><p>Adeline Yeo (HP) · my_voice</p></div>
+      <button class="icon-btn"><svg><use href="#i-heart"/></svg></button>
+    </div>
+    <div class="type-view-switch"><span class="active">歌词</span><span>封面</span><span class="type-word-toggle"><i></i> 逐字</span></div>
+    <div class="type-lyrics">
+      <p class="past">想你的心，藏在这诗句</p>
+      <p class="past">每个字都藏着秘密</p>
+      <h2><span class="sung">雨停在</span><span class="sung">你的名字里</span></h2>
+      <h3>思念如雨不停息</h3>
+      <p>每个音符都是回忆</p>
+      <p>你的名字，是我唯一的诗</p>
+    </div>
+    <div class="type-credit"><span>作词 / 作曲 / 编曲</span><b>Adeline Yeo (HP)</b></div>
+  </main>
+  <footer class="type-player">
+    <div class="type-progress"><span>01:25</span><div class="type-range"><i style="width:38%"><b></b></i></div><span>03:44</span></div>
+    <div class="type-controls">
+      <div class="type-control-left"><button class="icon-btn"><svg><use href="#i-volume"/></svg></button><span>62%</span></div>
+      <div class="type-control-center"><button class="icon-btn"><svg><use href="#i-shuffle"/></svg></button><button class="icon-btn"><svg><use href="#i-prev"/></svg></button><button class="type-play" data-play><svg><use href="#i-pause"/></svg></button><button class="icon-btn"><svg><use href="#i-next"/></svg></button><button class="icon-btn is-on"><svg><use href="#i-repeat"/></svg></button></div>
+      <div class="type-control-right"><button class="icon-btn"><svg><use href="#i-mic"/></svg></button><button class="icon-btn"><svg><use href="#i-list"/></svg></button></div>
+    </div>
+  </footer>
+</section>
+
+<!-- 04 · WORKBENCH -->
+<section class="concept concept-studio" data-view="studio">
+  <header class="topbar studio-top">
+    <div class="traffic"><i></i><i></i><i></i></div>
+    <div class="brand brand--dark"><span class="brand-mark">V</span><b>Voxune</b></div>
+    <nav><span>一键翻唱</span><span class="active">翻唱播放器</span><span>训练模型</span><span>AI 直播</span><span>模型管理</span><span>设置</span></nav>
+    <div class="top-actions"><span class="workspace-name">我的作品空间</span><div class="avatar">Y</div></div>
+  </header>
+  <main class="studio-main">
+    <aside class="studio-queue panel">
+      <div class="panel-title"><div><small>MUSIC LIBRARY</small><h2>播放队列</h2></div><button class="icon-btn icon-btn--small"><svg><use href="#i-plus"/></svg></button></div>
+      <label class="search-field"><svg><use href="#i-search"/></svg><input value="搜索作品、声音模型" readonly/><kbd>⌘ K</kbd></label>
+      <div class="library-tabs"><span class="active">全部 12</span><span>收藏 4</span><span>最近</span></div>
+      <div class="queue-list-head"><span>#</span><span>作品</span><span>时长</span></div>
+      <div class="queue-list">
+        <div class="queue-row active"><span class="queue-index"><i></i><b>01</b></span><div class="queue-cover"><img src="assets/rain-cover.png" alt=""/></div><div class="queue-name"><b>雨停在你的名字里</b><span>my_voice · +0</span></div><time>3:44</time><button><svg><use href="#i-more"/></svg></button></div>
+        <div class="queue-row"><span class="queue-index">02</span><div class="queue-cover queue-cover--violet">V</div><div class="queue-name"><b>在你离开后</b><span>my_voice · +2</span></div><time>4:24</time><button><svg><use href="#i-more"/></svg></button></div>
+        <div class="queue-row"><span class="queue-index">03</span><div class="queue-cover queue-cover--blue">V</div><div class="queue-name"><b>梦中的你</b><span>soft_voice · 0</span></div><time>2:18</time><button><svg><use href="#i-more"/></svg></button></div>
+        <div class="queue-row"><span class="queue-index">04</span><div class="queue-cover queue-cover--amber">V</div><div class="queue-name"><b>岁月的痕迹</b><span>my_voice · -1</span></div><time>4:03</time><button><svg><use href="#i-more"/></svg></button></div>
+        <div class="queue-row"><span class="queue-index">05</span><div class="queue-cover queue-cover--green">V</div><div class="queue-name"><b>你是我的星辰</b><span>my_voice · +0</span></div><time>4:15</time><button><svg><use href="#i-more"/></svg></button></div>
+        <div class="queue-row"><span class="queue-index">06</span><div class="queue-cover queue-cover--rose">V</div><div class="queue-name"><b>寂静的夜空</b><span>air_voice · +1</span></div><time>2:31</time><button><svg><use href="#i-more"/></svg></button></div>
+      </div>
+      <div class="queue-storage"><div><span>本地作品</span><b>12 首</b></div><i><em style="width:46%"></em></i><small>已同步至当前工作区</small></div>
+    </aside>
+    <section class="studio-now panel">
+      <div class="now-head"><span>正在播放</span><button class="icon-btn icon-btn--small"><svg><use href="#i-more"/></svg></button></div>
+      <div class="studio-art"><img src="assets/rain-cover.png" alt=""/><span class="studio-art-badge"><svg><use href="#i-wave"/></svg> LOSSLESS PLAYBACK</span></div>
+      <div class="studio-song"><h1>雨停在你的名字里</h1><p>Adeline Yeo (HP)</p><div><span>my_voice</span><span>变调 +0</span><span>已完成</span></div></div>
+      <div class="waveform"><div class="waveform-bars" id="waveform"></div><span class="wave-playhead" style="left:38%"></span></div>
+      <div class="wave-times"><span>01:25</span><span>03:44</span></div>
+      <div class="studio-transport"><button class="icon-btn"><svg><use href="#i-shuffle"/></svg></button><button class="icon-btn"><svg><use href="#i-prev"/></svg></button><button class="studio-play" data-play><svg><use href="#i-pause"/></svg></button><button class="icon-btn"><svg><use href="#i-next"/></svg></button><button class="icon-btn is-on"><svg><use href="#i-repeat"/></svg></button></div>
+      <div class="studio-actions"><button><svg><use href="#i-star"/></svg> 收藏</button><button><svg><use href="#i-folder"/></svg> 定位文件</button><button><svg><use href="#i-copy"/></svg> 复制路径</button></div>
+    </section>
+    <aside class="studio-lyrics panel">
+      <div class="lyrics-panel-head"><div class="library-tabs"><span class="active">歌词</span><span>作品信息</span></div><button class="icon-btn icon-btn--small"><svg><use href="#i-search"/></svg></button></div>
+      <div class="studio-lyric-scroll">
+        <p>雨停在你的名字里</p><p>滴滴答答诉相思</p><p>每个字都藏着秘密</p><p>想你的心，藏在这诗句</p>
+        <p class="active">雨停在你的名字里<span>思念如雨不停息</span></p>
+        <p>每个音符都是回忆</p><p>你的名字，是我唯一的诗</p><p>时光静止只为你</p>
+      </div>
+      <div class="lyrics-tools"><button><svg><use href="#i-download"/></svg> 导入歌词</button><button>偏移 0.0s</button><button class="icon-btn icon-btn--small"><svg><use href="#i-down"/></svg></button></div>
+    </aside>
+  </main>
+  <footer class="studio-player">
+    <div class="studio-volume"><button class="icon-btn icon-btn--small"><svg><use href="#i-volume"/></svg></button><div class="mini-range"><i style="width:62%"></i></div><span>62%</span></div>
+    <div class="studio-player-center"><div class="progress"><i style="width:38%"></i></div><div><span>01:25</span><button class="icon-btn"><svg><use href="#i-prev"/></svg></button><button class="studio-play studio-play--small" data-play><svg><use href="#i-pause"/></svg></button><button class="icon-btn"><svg><use href="#i-next"/></svg></button><span>03:44</span></div></div>
+    <div class="studio-player-right"><span class="audio-output"><i></i> 系统输出</span><button class="icon-btn"><svg><use href="#i-list"/></svg></button></div>
+  </footer>
+</section>
+
+<!-- 05 · GALLERY -->
+<section class="concept concept-gallery" data-view="gallery">
+  <header class="topbar gallery-top">
+    <div class="traffic"><i></i><i></i><i></i></div>
+    <div class="brand brand--dark"><span class="brand-mark">V</span><b>Voxune</b></div>
+    <nav><span>翻唱工坊</span><span class="active">我的音乐</span><span>作品库</span></nav>
+    <div class="top-actions"><button class="gallery-search"><svg><use href="#i-search"/></svg> 搜索</button><button class="icon-btn"><svg><use href="#i-settings"/></svg></button></div>
+  </header>
+  <main class="gallery-stage">
+    <div class="gallery-heading"><div><span>YOUR COVER COLLECTION</span><h1>今天，想听哪一首？</h1></div><button class="pill-btn"><svg><use href="#i-list"/></svg> 全部作品 <b>12</b></button></div>
+    <div class="coverflow">
+      <div class="cover-card cover-card--back-left"><div class="cover-art cover-art--blue">V</div><p>在你离开后</p></div>
+      <div class="cover-card cover-card--left"><div class="cover-art cover-art--violet">V</div><p>梦中的你</p></div>
+      <div class="cover-card cover-card--center"><div class="cover-art"><img src="assets/rain-cover.png" alt=""/></div><div class="cover-reflection"></div></div>
+      <div class="cover-card cover-card--right"><div class="cover-art cover-art--amber">V</div><p>岁月的痕迹</p></div>
+      <div class="cover-card cover-card--back-right"><div class="cover-art cover-art--green">V</div><p>你是我的星辰</p></div>
+      <button class="cover-arrow cover-arrow--left">‹</button><button class="cover-arrow cover-arrow--right">›</button>
+    </div>
+    <div class="gallery-song"><span class="eyebrow">01 / 12 · 正在播放</span><h2>雨停在你的名字里</h2><p>Adeline Yeo (HP) · 翻唱 my_voice</p></div>
+    <div class="gallery-lyrics"><p>想你的心，藏在这诗句</p><h3>雨停在你的名字里</h3><p>思念如雨不停息</p></div>
+  </main>
+  <footer class="gallery-dock">
+    <div class="dock-progress"><i style="width:38%"></i></div>
+    <div class="dock-song"><img src="assets/rain-cover.png" alt=""/><div><b>雨停在你的名字里</b><span>01:25 / 03:44</span></div><button class="icon-btn icon-btn--small"><svg><use href="#i-heart"/></svg></button></div>
+    <div class="dock-controls"><button class="icon-btn icon-btn--small"><svg><use href="#i-shuffle"/></svg></button><button class="icon-btn"><svg><use href="#i-prev"/></svg></button><button class="gallery-play" data-play><svg><use href="#i-pause"/></svg></button><button class="icon-btn"><svg><use href="#i-next"/></svg></button><button class="icon-btn icon-btn--small"><svg><use href="#i-repeat"/></svg></button></div>
+    <div class="dock-right"><div class="mini-range"><i style="width:62%"></i></div><button class="icon-btn"><svg><use href="#i-volume"/></svg></button><button class="icon-btn"><svg><use href="#i-list"/></svg></button></div>
+  </footer>
+</section>
+
+<script src="concepts.js"></script>
+</body>
+</html>

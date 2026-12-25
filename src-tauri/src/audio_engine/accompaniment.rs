@@ -44,7 +44,7 @@ pub static ACC_ENDED: AtomicBool = AtomicBool::new(false);
 /// 所以调整后立即生效，不用重启也不用重新加载歌词。
 /// 0 表示完全跟随 LRC 时间戳（密集谱子上会一闪而过）。
 pub static LYRICS_MIN_HOLD_MS: AtomicU64 =
-    AtomicU64::new(voxril_core::lyrics_settings::DEFAULT_MIN_HOLD_MS);
+    AtomicU64::new(voxune_core::lyrics_settings::DEFAULT_MIN_HOLD_MS);
 
 /// 加载新伴奏音频到全局缓冲区（自动播放）
 pub fn load_audio(samples: Vec<f32>) {

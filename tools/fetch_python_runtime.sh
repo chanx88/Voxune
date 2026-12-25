@@ -8,13 +8,13 @@
 # 版本固定，升级时同时修改 PB_TAG / PY_VERSION。
 set -euo pipefail
 
-PB_TAG="${VOXRIL_PYTHON_TAG:-20261124}"
-PY_VERSION="${VOXRIL_PYTHON_VERSION:-3.12.16}"
+PB_TAG="${VOXUNE_PYTHON_TAG:-20261124}"
+PY_VERSION="${VOXUNE_PYTHON_VERSION:-3.12.16}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 HOST_OS="$(uname -s)"
-HOST_ARCH="${VOXRIL_PYTHON_ARCH:-$(uname -m)}"
+HOST_ARCH="${VOXUNE_PYTHON_ARCH:-$(uname -m)}"
 # Rosetta 终端会把 arm64 主机报成 x86_64，按硬件能力纠正
 if [ "$HOST_OS" = "Darwin" ] && [ "$HOST_ARCH" = "x86_64" ]; then
   if [ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = "1" ]; then

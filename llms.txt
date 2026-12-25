@@ -1,6 +1,6 @@
-# Voxril
+# Voxune
 
-> Voxril is a desktop AI voice studio for macOS and Windows. It splits a song into vocals and
+> Voxune is a desktop AI voice studio for macOS and Windows. It splits a song into vocals and
 > instrumental, converts the vocals into a voice you trained with the RVC v2 pipeline, and merges
 > everything back into a finished cover file. It also saves the stems on their own, and a live mode
 > retunes your microphone in real time over the backing track. All processing runs locally:

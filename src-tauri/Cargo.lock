@@ -5639,7 +5639,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
-name = "voxril"
+name = "voxune"
 version = "0.4.20"
 dependencies = [
  "anyhow",
@@ -5673,14 +5673,14 @@ dependencies = [
  "tokio",
  "tokio-rusqlite",
  "uuid",
- "voxril-core",
- "voxril-media",
+ "voxune-core",
+ "voxune-media",
  "walkdir",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
-name = "voxril-core"
+name = "voxune-core"
 version = "0.4.20"
 dependencies = [
  "anyhow",
@@ -5701,14 +5701,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "voxril-media"
+name = "voxune-media"
 version = "0.4.20"
 dependencies = [
  "anyhow",
  "log",
  "regex",
  "serde",
- "voxril-core",
+ "voxune-core",
 ]
 
 [[package]]

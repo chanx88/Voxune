@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Button, Modal, Popover, Spin, Tag, Tooltip, message } from 'antd'
 import { AppstoreOutlined, PlayCircleOutlined, CheckCircleOutlined, DeleteOutlined, StarOutlined, StarFilled, ReloadOutlined, FolderOpenOutlined } from '@ant-design/icons'
-import { convertFileSrc } from '@tauri-apps/api/core'
 import { outputsApi } from '@/api/outputs'
 import type { OutputItem } from '@/api/outputs'
 import { workspaceApi } from '@/api/workspace'
 import { formatBytes, formatDuration } from '@/lib/formatBytes'
 import { formatRunDate } from '@/pages/Train/components/BatchTable'
 import { useI18n } from '@/i18n'
+import { usePlayerStore } from '@/store/playerStore'
+import { moveLyricLink } from '@/lib/lyricLinks'
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return <div style={{ padding: '12px 20px', borderBottom: '1px solid var(--color-border-subtle)', fontSize: 13, fontWeight: 600 }}>{children}</div>
@@ -66,10 +68,10 @@ interface OutputLibraryProps {
 /** 成品库：按批次分组展示转换/混音结果，支持播放、定稿、星标与删除。 */
 export function OutputLibrary({ refreshToken, title, onlyWorks = false }: OutputLibraryProps) {
   const { t } = useI18n()
+  const navigate = useNavigate()
   const [items, setItems] = useState<OutputItem[]>([])
   const [loading, setLoading] = useState(false)
   const [busyPath, setBusyPath] = useState<string | null>(null)
-  const [playing, setPlaying] = useState<string | null>(null)
 
   const load = async () => {
     setLoading(true)
@@ -108,6 +110,8 @@ export function OutputLibrary({ refreshToken, title, onlyWorks = false }: Output
     setBusyPath(item.path)
     try {
       const res = await outputsApi.finalize(item.id)
+      moveLyricLink(item.path, res.path)
+      usePlayerStore.getState().replaceItem(item.path, { ...item, path: res.path, finalized: true })
       message.success(t('library.finalized', { name: res.path.split('/').pop() || '' }))
       await load()
     } catch (e: any) {
@@ -119,8 +123,10 @@ export function OutputLibrary({ refreshToken, title, onlyWorks = false }: Output
 
   const handleStar = async (item: OutputItem) => {
     try {
-      await outputsApi.setStarred(item.id, !item.starred)
-      setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, starred: !i.starred } : i)))
+      const updated = { ...item, starred: !item.starred }
+      await outputsApi.setStarred(item.id, updated.starred)
+      setItems((prev) => prev.map((i) => (i.id === item.id ? updated : i)))
+      usePlayerStore.getState().updateItem(updated)
     } catch (e: any) {
       message.error(t('library.star_failed', { msg: e?.message || e }))
     }
@@ -136,8 +142,8 @@ export function OutputLibrary({ refreshToken, title, onlyWorks = false }: Output
       onOk: async () => {
         try {
           await outputsApi.remove(item.path)
+          usePlayerStore.getState().removeItem(item.path)
           message.success(t('library.moved_to_trash'))
-          if (playing === item.path) setPlaying(null)
           await load()
         } catch (e: any) {
           message.error(t('library.delete_failed', { msg: e?.message || e }))
@@ -183,6 +189,7 @@ export function OutputLibrary({ refreshToken, title, onlyWorks = false }: Output
               {group.list.map((item) => (
                 <div
                   key={item.id}
+                  data-output-path={item.path}
                   style={{
                     border: '1px solid var(--color-border-subtle)',
                     borderRadius: 'var(--radius-lg)',
@@ -220,15 +227,24 @@ export function OutputLibrary({ refreshToken, title, onlyWorks = false }: Output
                         )}
                       </div>
                     </div>
-                    <Button size="small" type="text" icon={<PlayCircleOutlined />} onClick={() => setPlaying(playing === item.path ? null : item.path)} />
-                    <Button size="small" type="text" icon={item.starred ? <StarFilled style={{ color: '#fadb14' }} /> : <StarOutlined />} onClick={() => handleStar(item)} />
+                    <Tooltip title={t('library.open_player')}>
+                      <Button
+                        size="small"
+                        type="text"
+                        aria-label={t('library.open_player')}
+                        icon={<PlayCircleOutlined />}
+                        onClick={() => navigate('/player', {
+                          state: { path: item.path, queue: visibleItems, autoplay: true },
+                        })}
+                      />
+                    </Tooltip>
+                    <Button size="small" type="text" icon={item.starred ? <StarFilled style={{ color: 'var(--color-star)' }} /> : <StarOutlined />} onClick={() => handleStar(item)} />
                     {!item.finalized && (
                       <Button size="small" type="text" icon={<CheckCircleOutlined />} loading={busyPath === item.path} onClick={() => handleFinalize(item)} title={t('library.finalize_tip')} />
                     )}
                     <Button size="small" type="text" icon={<FolderOpenOutlined />} onClick={() => handleReveal(item)} title={t('library.reveal_tip')} />
                     <Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => handleDelete(item)} />
                   </div>
-                  {playing === item.path && <audio controls autoPlay src={convertFileSrc(item.path)} style={{ width: '100%', marginTop: 8 }} />}
                 </div>
               ))}
             </div>

@@ -92,7 +92,7 @@ if (!chrome) {
   process.exit(0)
 }
 
-const profile = await mkdtemp(path.join(tmpdir(), 'voxril-prerender-'))
+const profile = await mkdtemp(path.join(tmpdir(), 'voxune-prerender-'))
 let html = ''
 try {
   const { stdout } = await execFileAsync(

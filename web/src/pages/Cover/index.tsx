@@ -110,7 +110,7 @@ export default function CoverPage() {
       .then((list) => {
         if (cancelled) return
         setVoices(list)
-        const remembered = localStorage.getItem('voxril-cover-voice')
+        const remembered = localStorage.getItem('voxune-cover-voice')
         const pick = list.find((v) => v.voice === remembered) ?? list[0]
         if (pick) setSelected(pick.voice)
       })
@@ -144,7 +144,7 @@ export default function CoverPage() {
   const selectVoice = (voice: string) => {
     if (running) return
     setSelected(voice)
-    localStorage.setItem('voxril-cover-voice', voice)
+    localStorage.setItem('voxune-cover-voice', voice)
   }
 
   const selectSong = async () => {

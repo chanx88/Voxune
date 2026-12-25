@@ -11,10 +11,10 @@
 
 产物（同一个 tag 由两个 job 各自上传）：
 
-- `Voxril_<version>_aarch64.dmg` + `SHA256SUMS-macos.txt`
-- `Voxril_<version>_x64-setup.exe` + `SHA256SUMS-windows.txt`
+- `Voxune_<version>_aarch64.dmg` + `SHA256SUMS-macos.txt`
+- `Voxune_<version>_x64-setup.exe` + `SHA256SUMS-windows.txt`
 - 应用内更新（配置了签名密钥才有）：
-  - macOS `Voxril.app.tar.gz` + `.sig` + `latest-darwin-aarch64.json`
+  - macOS `Voxune.app.tar.gz` + `.sig` + `latest-darwin-aarch64.json`
   - Windows `*-setup.exe.sig` + `latest-windows-x86_64.json`
 
 校验文件必须分平台命名：两个 job 往同一个 Release 传同名 `SHA256SUMS.txt` 会互相覆盖。
@@ -60,7 +60,7 @@
 ## R2 镜像同步（可选）
 
 两个 Release 工作流各带一个 `r2-sync` job：GitHub 发布成功后，把本平台产物按**同名**
-原样传到 Cloudflare R2 的 `voxril/` 目录。官网下载以它为主链
+原样传到 Cloudflare R2 的 `voxune/` 目录。官网下载以它为主链
 （国内直连远快于 `objects.githubusercontent.com`），GitHub Release 资产直链留作兜底。
 
 | 位置 | 内容 |
@@ -71,16 +71,16 @@
 | `secrets.R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | R2 API Token |
 | `secrets.R2_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com`，**不是自定义域** |
 
-- **版本目录 + 根指针**：产物进 `<R2_PUBLIC_BASE>/voxril/<tag>/<原文件名>`，目录不可变，
+- **版本目录 + 根指针**：产物进 `<R2_PUBLIC_BASE>/voxune/<tag>/<原文件名>`，目录不可变，
   重打或补历史 tag 都只影响自己；根目录只保留 `latest-darwin-aarch64.json` /
   `latest-windows-x86_64.json` 两个「最新」指针，且仅当本次 tag 确实是 GitHub 上最新的
-  正式版时才覆盖。名字里没有版本号的产物（`Voxril.app.tar.gz`、`SHA256SUMS-*.txt`）
+  正式版时才覆盖。名字里没有版本号的产物（`Voxune.app.tar.gz`、`SHA256SUMS-*.txt`）
   若全塞进扁平目录，补一次老 tag 就把当前版本降级了
 - **不加 `--acl`**：R2 不支持对象级 ACL，公开读是在桶与自定义域上设置的
 - **应用内更新同样以 R2 为主**：`tauri.conf.json` 的 `plugins.updater.endpoints`
-  第一位是 `<R2_PUBLIC_BASE>/voxril/latest-{{target}}.json`，GitHub 那条排在后面兜底；
+  第一位是 `<R2_PUBLIC_BASE>/voxune/latest-{{target}}.json`，GitHub 那条排在后面兜底；
   Tauri 按顺序试，前面的取不到就退到下一个。上传前 `r2-sync` 会用 jq 把清单里的
-  `platforms.*.url` 重写成 `voxril/<tag>/…` 直链（签名只覆盖安装包字节，改 URL 不影响校验）。
+  `platforms.*.url` 重写成 `voxune/<tag>/…` 直链（签名只覆盖安装包字节，改 URL 不影响校验）。
   所以**根指针必须写成功**，否则自动更新退回走 GitHub；而已经装在用户机器上的
   ≤0.4.16 二进制里只有 GitHub endpoint，不受这次改动影响
 - **手动补镜像**：Actions → **R2 backfill** → 填 tag。它把该 release 的全部产物重新同步
@@ -94,12 +94,12 @@
 
 ```bash
 gh release download <tag> -p "latest-*.json" -D /tmp/chk && cat /tmp/chk/latest-*.json
-curl -sI https://dl.cosvast.cn/voxril/<tag>/Voxril_<version>_aarch64.dmg | head -1   # 镜像同步过应 200
+curl -sI https://dl.cosvast.cn/voxune/<tag>/Voxune_<version>_aarch64.dmg | head -1   # 镜像同步过应 200
 ```
 
 清单里的 `version` 必须等于 tag、`platforms` 只含本平台、`url` 指向本 Release 的资产。
 
-用户端可自查：设置 → 关于 → 「版本信息」（或 macOS 菜单栏 Voxril → 关于 Voxril），
+用户端可自查：设置 → 关于 → 「版本信息」（或 macOS 菜单栏 Voxune → 关于 Voxune），
 对话框里的「更新渠道」就是 endpoint 里 `{{target}}` 取的值，直接对应
 `latest-<那个值>.json`。报障时点「复制诊断信息」能一次带走版本、渠道、
 系统、显卡与推理后端（CPU / CUDA / MPS）、WebView、Python / PyTorch / FFmpeg
@@ -130,7 +130,7 @@ curl -sI https://dl.cosvast.cn/voxril/<tag>/Voxril_<version>_aarch64.dmg | head 
 # 1. 改 src-tauri/Cargo.toml 的 version = "0.4.7"
 # 2. cargo 顺带把 Cargo.lock 同步好
 git commit -am "chore(release): v0.4.7"
-git tag -a v0.4.7 -m "Voxril v0.4.7"
+git tag -a v0.4.7 -m "Voxune v0.4.7"
 git push origin main v0.4.7     # 推 tag 即触发两个 Release 工作流
 ```
 
@@ -173,7 +173,7 @@ git rev-parse v0.4.7^{tree} && git ls-remote origin refs/tags/v0.4.7
 不配置也能发版，只是用户首次打开需要执行：
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/Voxril.app
+xattr -dr com.apple.quarantine /Applications/Voxune.app
 ```
 
 配置以下 Secrets 后，产物为 **已签名 + 已公证**，用户双击即可打开，也不再出现「已损坏」。
@@ -197,13 +197,13 @@ xattr -dr com.apple.quarantine /Applications/Voxril.app
 ### 验证签名（本地）
 
 ```bash
-codesign -dv --verbose=4 /Applications/Voxril.app
-spctl -a -vv /Applications/Voxril.app     # 应输出 accepted / Notarized Developer ID
+codesign -dv --verbose=4 /Applications/Voxune.app
+spctl -a -vv /Applications/Voxune.app     # 应输出 accepted / Notarized Developer ID
 ```
 
 ## 冷启动体验检查清单
 
-发版前在一台**没装过 Voxril** 的 Mac 上确认：
+发版前在一台**没装过 Voxune** 的 Mac 上确认：
 
 - [ ] 双击 DMG → 拖入 Applications → 直接打开（已签名时不应有安全提示）
 - [ ] 首次启动能看到内置运行时初始化、依赖安装与模型下载进度，不闪退（无需系统 Python）
@@ -213,10 +213,10 @@ spctl -a -vv /Applications/Voxril.app     # 应输出 accepted / Notarized Devel
 
 ### 签名后的额外检查
 
-内置 Python 运行时位于 `Voxril.app/Contents/Resources/bin/python/`，其中包含 `python3` 可执行文件和大量 `.so` / `.dylib`。启用 Apple 签名后：
+内置 Python 运行时位于 `Voxune.app/Contents/Resources/bin/python/`，其中包含 `python3` 可执行文件和大量 `.so` / `.dylib`。启用 Apple 签名后：
 
 - 确认这些 Mach-O 文件已随 App 一起签名，否则公证会失败
-- 如 Tauri 未自动签名资源目录，在打包后对整个 App 执行一次 `codesign --deep --force --sign "$APPLE_SIGNING_IDENTITY" Voxril.app`，再提交公证
+- 如 Tauri 未自动签名资源目录，在打包后对整个 App 执行一次 `codesign --deep --force --sign "$APPLE_SIGNING_IDENTITY" Voxune.app`，再提交公证
 - 公证实测通过后，把这步写进 `release.yml` 的签名分支
 
 运行时由 `tools/fetch_python_runtime.sh` 在构建前拉取（不入库），版本在脚本顶部的 `PB_TAG` / `PY_VERSION` 固定；升级时同步修改并回归冷启动。
@@ -235,5 +235,5 @@ spctl -a -vv /Applications/Voxril.app     # 应输出 accepted / Notarized Devel
 
 - **应用内更新**：已接入 `@tauri-apps/plugin-updater`。标题栏的下载图标检测到新版本后，
   由用户确认下载（签名校验），下载完成再提示重启安装。密钥与清单见上文「应用内更新的签名密钥」
-- **Windows**：`release-windows.yml` 已启用，推 `v*` tag 会与 macOS 一起上传 `x64-setup.exe`；安装器行为（安装模式、界面语言）在 `src-tauri/tauri.windows.conf.json` 的 `bundle.windows.nsis` 里配置。首次启动会先让用户确认数据目录（默认 `<安装目录>/data`，弹窗显示该卷剩余空间），确认前不会安装环境或下载模型；目录不可写时同样由弹窗引导另选（指针存在 `%LOCALAPPDATA%\com.voxril\data-dir.txt`），不会静默回退系统盘。卸载不删数据目录
+- **Windows**：`release-windows.yml` 已启用，推 `v*` tag 会与 macOS 一起上传 `x64-setup.exe`；安装器行为（安装模式、界面语言）在 `src-tauri/tauri.windows.conf.json` 的 `bundle.windows.nsis` 里配置。首次启动会先让用户确认数据目录（默认 `<安装目录>/data`，弹窗显示该卷剩余空间），确认前不会安装环境或下载模型；目录不可写时同样由弹窗引导另选（指针存在 `%LOCALAPPDATA%\com.voxune\data-dir.txt`），不会静默回退系统盘。卸载不删数据目录
 - **通用二进制**：Intel 版本已放弃，暂无计划

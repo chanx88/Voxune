@@ -1,8 +1,8 @@
-import { cover, infer, models, record, settings, shell, train, trainSteps } from './dict'
+import { cover, infer, models, player, record, settings, shell, train, trainSteps } from './dict'
 
 const zh = {
   // ── App ──
-  'app.name': 'Voxril',
+  'app.name': 'Voxune',
 
   // ── Navigation ──
   'nav.cover': '一键翻唱',
@@ -251,7 +251,7 @@ const zh = {
   'desktop_lyrics.close': '关闭',
 
   // ── Onboarding / Update ──
-  'onboarding.title': '开始使用 Voxril',
+  'onboarding.title': '开始使用 Voxune',
   'onboarding.guide': '使用指南',
   'onboarding.dismiss': '不再提示',
   'onboarding.env_ready': '运行环境已就绪',
@@ -269,7 +269,7 @@ const zh = {
   'onboarding.go_train': '去训练',
   'onboarding.progress': '{done}/{total}',
   // ── 首启向导 ──
-  'wizard.welcome_title': '欢迎使用 Voxril',
+  'wizard.welcome_title': '欢迎使用 Voxune',
   'wizard.welcome_sub': '在你自己的电脑上训练并使用 AI 音色翻唱，音频全程不离开本机。',
   'wizard.expect_size': '需要下载约 1 GB 基础模型',
   'wizard.expect_size_desc': '人声分离、音高提取和声音训练都依赖这些本地权重。',
@@ -322,7 +322,7 @@ const zh = {
   'about.guide': '使用指南',
   'about.releases': '更新日志',
   'datadir.title': '数据目录不可写',
-  'datadir.desc': 'Voxril 需要把 Python 环境与基础模型（约 5 GB）写入数据目录，但当前目录没有写入权限：',
+  'datadir.desc': 'Voxune 需要把 Python 环境与基础模型（约 5 GB）写入数据目录，但当前目录没有写入权限：',
   'datadir.hint': '请选择一个有写入权限、空间充足的目录（建议预留 20 GB）。',
   'datadir.warn_c': '不建议选择系统盘（C:），避免占用系统空间。',
   'datadir.pick_title': '选择数据目录',
@@ -330,10 +330,10 @@ const zh = {
   'datadir.exit': '退出应用',
   'datadir.save_failed': '保存失败',
   'datadir.saved_title': '已保存，重启后生效',
-  'datadir.saved_desc': '重启 Voxril 后，Python 环境与基础模型会安装到新的数据目录。',
+  'datadir.saved_desc': '重启 Voxune 后，Python 环境与基础模型会安装到新的数据目录。',
   'datadir.restart': '立即重启',
   'datadir.setup_title': '首次安装：确认数据目录',
-  'datadir.setup_desc': 'Voxril 会把 Python 环境与基础模型（约 5 GB）安装到下面的目录，训练缓存也会放在这里。',
+  'datadir.setup_desc': 'Voxune 会把 Python 环境与基础模型（约 5 GB）安装到下面的目录，训练缓存也会放在这里。',
   'datadir.setup_free': '该磁盘剩余 {n}',
   'datadir.setup_need': '建议预留 {n}',
   'datadir.setup_low_space': '剩余空间偏紧',
@@ -358,7 +358,7 @@ const zh = {
   'datadir.request_access': '请求授权（会弹出系统窗口）',
   'datadir.request_pending': '还没拿到授权。请在弹出的系统窗口里点「允许」；若没有弹窗，点「打开系统设置」把开关打开后再「重新检测」。',
   'datadir.recheck': '重新检测',
-  'datadir.pick_denied': '该磁盘还没有授权给 Voxril。请在刚弹出的系统窗口中点「允许」，再重新选择该目录。',
+  'datadir.pick_denied': '该磁盘还没有授权给 Voxune。请在刚弹出的系统窗口中点「允许」，再重新选择该目录。',
   'datadir.rescue_pick': '另选目录…',
   'datadir.rescue_pick_title': '确定要换数据目录吗？',
   'datadir.rescue_pick_desc': '另选目录后，当前目录里的环境与模型不会自动迁移，需要重新下载约 5 GB。只有确认原目录确实不可用时才这样做。',
@@ -369,7 +369,7 @@ const zh = {
   'datadir.settings_failed': '打开系统设置失败',
   'datadir.access.writable': '',
   'datadir.access.denied': '该目录没有写入权限，请修改权限或换一个目录。',
-  'datadir.access.unauthorized': '系统还没有允许 Voxril 访问这个位置。',
+  'datadir.access.unauthorized': '系统还没有允许 Voxune 访问这个位置。',
   'datadir.access.read_only': '该磁盘是只读的（macOS 无法写入 NTFS 格式磁盘）。',
   'datadir.access.missing': '找不到该目录，可能磁盘未挂载或已被拔掉。',
   'datadir.access.full': '该磁盘空间已满，请清理后重试。',
@@ -380,7 +380,6 @@ const zh = {
   'settings.language': '语言',
   'settings.workspace': '工作目录',
   'settings.storage_paths': '存储路径',
-  'settings.appearance': '外观',
   'settings.about': '关于',
   'settings.version': '版本',
   'settings.license': '许可证',
@@ -403,6 +402,7 @@ const zh = {
   ...cover.zh,
   ...infer.zh,
   ...settings.zh,
+  ...player.zh,
   ...shell.zh,
 }
 

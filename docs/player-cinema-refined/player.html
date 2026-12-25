@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>氛围影院 · 精细化设计稿</title>
+<link rel="stylesheet" href="refined.css"/>
+</head>
+<body data-screen="main" class="is-playing">
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="M7 5v14M18 6l-8 6 8 6V6Z"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M17 5v14M6 6l8 6-8 6V6Z"/></symbol>
+<symbol id="shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5ZM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v5M14 11v5"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M18.5 9A7 7 0 0 0 6 6.5L4 11M5.5 15A7 7 0 0 0 18 17.5l2-4.5"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+<symbol id="image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+<symbol id="music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 9l11-2"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+<symbol id="drag" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1" fill="currentColor"/><circle cx="15" cy="6" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="18" r="1" fill="currentColor"/><circle cx="15" cy="18" r="1" fill="currentColor"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5Z"/></symbol>
+<symbol id="sort" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+</svg>
+
+<header class="appbar">
+  <div class="traffic"><i></i><i></i><i></i></div>
+  <div class="brand"><b>V</b><span>Voxune</span></div>
+  <nav><span>一键翻唱</span><span class="active">翻唱播放器</span><span>训练模型</span><span>AI 直播唱歌</span><span>模型管理</span><span>人声分离</span><span>语音转换</span><span>设置</span></nav>
+  <button class="icon"><svg><use href="#settings"/></svg></button>
+</header>
+
+<div class="backdrop"><img src="assets/rain-cover.png" alt=""/></div>
+<div class="scrim"></div>
+
+<main class="main-stage">
+  <section class="player-view" data-screen-only="main queue artwork">
+    <div class="page-tools">
+      <div><span class="eyebrow">COVER PLAYER</span><p>安静听你的翻唱作品</p></div>
+      <div class="tool-group"><button class="ghost" data-toast="已刷新作品"><svg><use href="#refresh"/></svg>刷新</button><button class="ghost" data-open="queue"><svg><use href="#list"/></svg>队列与歌单<span class="count">12</span></button></div>
+    </div>
+    <div class="cinema-grid">
+      <section class="song-column">
+        <div class="cover-wrap">
+          <div class="cover-art"><img src="assets/rain-cover.png" alt="雨停在你的名字里宣传图"/></div>
+          <button class="cover-edit" data-open="artwork"><svg><use href="#image"/></svg>更换宣传图</button>
+          <span class="cover-quality">翻唱作品</span>
+        </div>
+        <div class="song-info">
+          <h1>雨停在你的名字里</h1>
+          <p>Adeline Yeo (HP) · 我的翻唱</p>
+          <div class="metadata"><span>声音 <b>my_voice</b></span><span>变调 <b>+0</b></span><span class="finalized"><svg><use href="#check"/></svg>已定稿</span></div>
+          <div class="song-actions">
+            <button class="favorite active"><svg><use href="#star"/></svg>已加星标</button>
+            <button class="ghost" data-open="playlist-picker"><svg><use href="#plus"/></svg>加入歌单</button>
+            <span class="action-divider"></span>
+            <button class="icon" title="文件已定稿，点击可在 Finder 中显示" data-toast="在 Finder 中显示"><svg><use href="#folder"/></svg></button>
+            <button class="icon" title="复制音频路径" data-toast="路径已复制"><svg><use href="#copy"/></svg></button>
+            <button class="icon" title="更多作品操作" data-open="track-menu"><svg><use href="#more"/></svg></button>
+          </div>
+        </div>
+      </section>
+      <section class="lyrics-column">
+        <header class="lyrics-header">
+          <div><h2>歌词</h2><span class="sync-badge"><i></i>逐字播放</span></div>
+          <div class="lyric-tools">
+            <button class="icon" title="在线搜索歌词" data-toast="在线搜索歌词"><svg><use href="#search"/></svg></button>
+            <button class="icon" title="导入 LRC" data-toast="导入并关联 LRC"><svg><use href="#download"/></svg></button>
+            <button class="offset-control" title="歌词提前 0.5 秒">−</button>
+            <span class="offset-value">0.0s</span>
+            <button class="offset-control" title="歌词延后 0.5 秒">+</button>
+            <button class="icon" title="重置歌词偏移" data-toast="重置偏移"><svg><use href="#refresh"/></svg></button>
+          </div>
+        </header>
+        <div class="lyric-lines">
+          <p>每个字都藏着秘密</p>
+          <p>想你的心，藏在这诗句</p>
+          <p class="current"><span class="word done">雨停在</span><span class="word done">你的名字里</span></p>
+          <p class="next">思念如雨不停息</p>
+          <p>每个音符都是回忆</p>
+          <p>你的名字，是我唯一的诗</p>
+        </div>
+        <footer class="lyrics-footer"><span><svg><use href="#music"/></svg>增强 LRC · 词级时间戳</span><button data-toast="已恢复自动滚动">恢复自动滚动</button></footer>
+      </section>
+    </div>
+  </section>
+
+  <section class="playlist-page" data-screen-only="playlists">
+    <div class="playlist-heading"><div><span class="eyebrow">MY COLLECTIONS</span><h1>我的歌单</h1><p>把喜欢的翻唱按场景整理；歌单只保存作品引用，不复制或移动音频。</p></div><button class="primary" data-open="playlist-form"><svg><use href="#plus"/></svg>新建歌单</button></div>
+    <div class="collection-tabs"><span class="active">全部歌单 <b>6</b></span><span>我喜欢的 <b>4</b></span><span>最近播放</span></div>
+    <div class="playlist-grid">
+      <article class="playlist-card" data-open="playlist-detail"><div class="playlist-mosaic"><img src="assets/rain-cover.png"/><div class="mosaic-gradient g-violet">V</div><div class="mosaic-gradient g-blue">V</div><div class="mosaic-gradient g-rose">V</div><button class="play-hover"><svg><use href="#play"/></svg></button></div><div class="playlist-card-title"><h3>雨夜独行</h3><button class="icon"><svg><use href="#more"/></svg></button></div><p>12 首 · 42 分钟</p></article>
+      <article class="playlist-card"><div class="playlist-mosaic"><div class="mosaic-gradient g-violet">V</div><div class="mosaic-gradient g-indigo">V</div><div class="mosaic-gradient g-blue">V</div><div class="mosaic-gradient g-cyan">V</div><button class="play-hover"><svg><use href="#play"/></svg></button></div><div class="playlist-card-title"><h3>练歌循环</h3><button class="icon"><svg><use href="#more"/></svg></button></div><p>8 首 · 29 分钟</p></article>
+      <article class="playlist-card"><div class="playlist-mosaic"><div class="mosaic-gradient g-rose">V</div><div class="mosaic-gradient g-amber">V</div><div class="mosaic-gradient g-violet">V</div><div class="mosaic-gradient g-green">V</div><button class="play-hover"><svg><use href="#play"/></svg></button></div><div class="playlist-card-title"><h3>温柔合唱</h3><button class="icon"><svg><use href="#more"/></svg></button></div><p>16 首 · 58 分钟</p></article>
+      <article class="playlist-card"><div class="playlist-mosaic favorite-mosaic"><svg><use href="#heart"/></svg><span>我喜欢的</span><button class="play-hover"><svg><use href="#play"/></svg></button></div><div class="playlist-card-title"><h3>我的收藏</h3><button class="icon"><svg><use href="#more"/></svg></button></div><p>4 首 · 15 分钟</p></article>
+      <article class="playlist-card"><div class="playlist-mosaic"><div class="mosaic-gradient g-green">V</div><div class="mosaic-gradient g-cyan">V</div><div class="mosaic-gradient g-blue">V</div><div class="mosaic-gradient g-violet">V</div><button class="play-hover"><svg><use href="#play"/></svg></button></div><div class="playlist-card-title"><h3>通勤随听</h3><button class="icon"><svg><use href="#more"/></svg></button></div><p>21 首 · 76 分钟</p></article>
+      <button class="create-playlist" data-open="playlist-form"><span><svg><use href="#plus"/></svg></span><b>创建新歌单</b><small>从全部作品中自由添加</small></button>
+    </div>
+  </section>
+
+  <section class="playlist-detail-page" data-screen-only="playlist-detail">
+    <button class="back-link" data-open="playlists"><svg><use href="#left"/></svg>返回我的歌单</button>
+    <div class="detail-hero"><div class="detail-mosaic"><img src="assets/rain-cover.png"/><div class="mosaic-gradient g-violet">V</div><div class="mosaic-gradient g-blue">V</div><div class="mosaic-gradient g-rose">V</div></div><div class="detail-title"><span class="eyebrow">PLAYLIST · 自建歌单</span><h1>雨夜独行</h1><p>12 首作品 · 42 分钟 · 最近更新于今天</p><div><button class="primary"><svg><use href="#play"/></svg>播放全部</button><button class="ghost"><svg><use href="#shuffle"/></svg>随机播放</button><button class="ghost" data-toast="打开作品选择器"><svg><use href="#plus"/></svg>添加作品</button><button class="icon" title="重命名歌单"><svg><use href="#edit"/></svg></button><button class="icon danger" title="删除歌单；不会删除音频文件"><svg><use href="#trash"/></svg></button></div></div></div>
+    <div class="detail-table">
+      <div class="detail-row detail-head"><span></span><span>作品</span><span>声音 / 变调</span><span>添加时间</span><span>时长</span><span></span></div>
+      <div class="detail-row playing"><span class="drag"><svg><use href="#drag"/></svg></span><div class="track-title"><img src="assets/rain-cover.png"/><div><b>雨停在你的名字里</b><small><i></i>正在播放</small></div></div><span>my_voice / +0</span><span>今天 09:20</span><span>3:44</span><button class="icon"><svg><use href="#more"/></svg></button></div>
+      <div class="detail-row"><span class="drag"><svg><use href="#drag"/></svg></span><div class="track-title"><div class="thumb g-violet">V</div><div><b>在你离开后</b><small>已定稿</small></div></div><span>my_voice / +2</span><span>今天 09:18</span><span>4:24</span><button class="icon"><svg><use href="#more"/></svg></button></div>
+      <div class="detail-row"><span class="drag"><svg><use href="#drag"/></svg></span><div class="track-title"><div class="thumb g-blue">V</div><div><b>梦中的你</b><small>my_voice</small></div></div><span>soft_voice / 0</span><span>昨天 21:06</span><span>2:18</span><button class="icon"><svg><use href="#more"/></svg></button></div>
+      <div class="detail-row"><span class="drag"><svg><use href="#drag"/></svg></span><div class="track-title"><div class="thumb g-amber">V</div><div><b>岁月的痕迹</b><small>已定稿</small></div></div><span>my_voice / −1</span><span>昨天 18:42</span><span>4:03</span><button class="icon"><svg><use href="#more"/></svg></button></div>
+      <div class="detail-row"><span class="drag"><svg><use href="#drag"/></svg></span><div class="track-title"><div class="thumb g-green">V</div><div><b>你是我的星辰</b><small>my_voice</small></div></div><span>my_voice / +0</span><span>12 月 23 日</span><span>4:15</span><button class="icon"><svg><use href="#more"/></svg></button></div>
+      <div class="detail-row"><span class="drag"><svg><use href="#drag"/></svg></span><div class="track-title"><div class="thumb g-rose">V</div><div><b>寂静的夜空</b><small>已定稿</small></div></div><span>air_voice / +1</span><span>12 月 22 日</span><span>2:31</span><button class="icon"><svg><use href="#more"/></svg></button></div>
+    </div>
+    <p class="reorder-hint"><svg><use href="#drag"/></svg>拖动左侧手柄调整歌单顺序；右键或“⋯”可移出歌单、加入当前队列，不会删除本地文件。</p>
+  </section>
+
+  <section class="fallback-view" data-screen-only="fallback">
+    <div class="page-tools"><div><span class="eyebrow">DEFAULT ARTWORK</span><p>无宣传图时保持统一、克制的品牌视觉</p></div><button class="ghost" data-open="artwork"><svg><use href="#image"/></svg>查看缺省图规则</button></div>
+    <div class="cinema-grid">
+      <section class="song-column">
+        <div class="cover-wrap"><div class="cover-art default-art"><div class="default-rings"></div><b>雨</b><span>VOXUNE COVER</span><small>每一种声音，都值得被听见</small></div><button class="cover-edit" data-open="artwork"><svg><use href="#plus"/></svg>添加宣传图</button><span class="cover-quality">缺省封面</span></div>
+        <div class="song-info"><h1>雨中的未命名作品</h1><p>我的翻唱 · 未填写原唱信息</p><div class="metadata"><span>声音 <b>my_voice</b></span><span>变调 <b>+0</b></span></div><div class="song-actions"><button class="favorite"><svg><use href="#star"/></svg>加星标</button><button class="ghost"><svg><use href="#plus"/></svg>加入歌单</button></div></div>
+      </section>
+      <section class="lyrics-column"><header class="lyrics-header"><div><h2>歌词</h2></div><button class="ghost small"><svg><use href="#search"/></svg>搜索歌词</button></header><div class="no-lyrics"><span><svg><use href="#mic"/></svg></span><h3>还没有匹配的歌词</h3><p>可在线搜索，或导入与音频匹配的 LRC。<br/>纯音乐也可以继续播放，不影响其他功能。</p><div><button class="primary">搜索歌词</button><button class="ghost">导入 LRC</button></div></div><footer class="lyrics-footer"><span>歌词仅保存在本地关联中</span></footer></section>
+    </div>
+  </section>
+</main>
+
+<aside class="queue-drawer" data-panel="queue">
+  <header class="drawer-head"><div><h2>音乐管理</h2><p>当前队列、全部作品与歌单</p></div><button class="icon" data-close="queue"><svg><use href="#close"/></svg></button></header>
+  <div class="drawer-tabs"><button class="active" data-queue-tab="current">当前队列 <b>12</b></button><button data-queue-tab="library">全部作品</button><button data-queue-tab="playlists">歌单</button></div>
+  <div class="queue-tools"><button class="sort-button"><svg><use href="#sort"/></svg>手动顺序</button><button class="ghost small" data-toast="多选后可批量加入队列或歌单">多选</button></div>
+  <div class="queue-now"><span class="equalizer"><i></i><i></i><i></i></span><div><b>雨停在你的名字里</b><small>my_voice · 01:25 / 03:44</small></div><button class="icon"><svg><use href="#more"/></svg></button></div>
+  <div class="queue-list">
+    <div class="queue-row current"><svg class="drag"><use href="#drag"/></svg><div class="queue-thumb"><img src="assets/rain-cover.png"/></div><div class="queue-name"><b>雨停在你的名字里</b><span>my_voice · +0</span></div><time>3:44</time><button class="icon"><svg><use href="#more"/></svg></button></div>
+    <div class="queue-row"><svg class="drag"><use href="#drag"/></svg><div class="queue-thumb g-violet">V</div><div class="queue-name"><b>在你离开后</b><span>my_voice · +2</span></div><time>4:24</time><button class="icon"><svg><use href="#more"/></svg></button></div>
+    <div class="queue-row"><svg class="drag"><use href="#drag"/></svg><div class="queue-thumb g-blue">V</div><div class="queue-name"><b>梦中的你</b><span>soft_voice · 0</span></div><time>2:18</time><button class="icon"><svg><use href="#more"/></svg></button></div>
+    <div class="queue-row"><svg class="drag"><use href="#drag"/></svg><div class="queue-thumb g-amber">V</div><div class="queue-name"><b>岁月的痕迹</b><span>my_voice · −1</span></div><time>4:03</time><button class="icon"><svg><use href="#more"/></svg></button></div>
+    <div class="queue-row"><svg class="drag"><use href="#drag"/></svg><div class="queue-thumb g-green">V</div><div class="queue-name"><b>你是我的星辰</b><span>my_voice · +0</span></div><time>4:15</time><button class="icon"><svg><use href="#more"/></svg></button></div>
+    <div class="queue-row"><svg class="drag"><use href="#drag"/></svg><div class="queue-thumb g-rose">V</div><div class="queue-name"><b>寂静的夜空</b><span>air_voice · +1</span></div><time>2:31</time><button class="icon"><svg><use href="#more"/></svg></button></div>
+    <div class="queue-row"><svg class="drag"><use href="#drag"/></svg><div class="queue-thumb g-indigo">V</div><div class="queue-name"><b>心跳的声音</b><span>my_voice · +0</span></div><time>3:53</time><button class="icon"><svg><use href="#more"/></svg></button></div>
+  </div>
+  <footer class="queue-footer"><button class="ghost" data-toast="将当前队列保存为新歌单"><svg><use href="#plus"/></svg>保存为歌单</button><button class="text-danger" data-toast="清空前二次确认；不会删除本地文件">清空队列</button></footer>
+</aside>
+
+<aside class="queue-drawer library-drawer" data-panel="library" hidden>
+  <header class="drawer-head"><div><h2>全部作品</h2><p>搜索、排序、星标与批量管理</p></div><button class="icon" data-close="queue"><svg><use href="#close"/></svg></button></header>
+  <div class="library-search"><label><svg><use href="#search"/></svg><input value="搜索歌名、声音或路径" readonly/></label><button class="icon"><svg><use href="#refresh"/></svg></button></div>
+  <div class="library-filters"><button class="active">全部 12</button><button><svg><use href="#star"/></svg>只看星标 4</button><button><svg><use href="#sort"/></svg>最新生成</button></div>
+  <div class="queue-list">
+    <div class="queue-row current"><div class="queue-thumb"><img src="assets/rain-cover.png"/></div><div class="queue-name"><b>雨停在你的名字里</b><span>my_voice · 已定稿</span></div><button class="icon starred"><svg><use href="#star"/></svg></button><button class="icon"><svg><use href="#more"/></svg></button></div>
+    <div class="queue-row"><div class="queue-thumb g-violet">V</div><div class="queue-name"><b>在你离开后</b><span>my_voice · 4:24</span></div><button class="icon"><svg><use href="#star"/></svg></button><button class="icon"><svg><use href="#more"/></svg></button></div>
+    <div class="queue-row"><div class="queue-thumb g-blue">V</div><div class="queue-name"><b>梦中的你</b><span>soft_voice · 2:18</span></div><button class="icon"><svg><use href="#star"/></svg></button><button class="icon"><svg><use href="#more"/></svg></button></div>
+    <div class="queue-row"><div class="queue-thumb g-amber">V</div><div class="queue-name"><b>岁月的痕迹</b><span>my_voice · 4:03</span></div><button class="icon starred"><svg><use href="#star"/></svg></button><button class="icon"><svg><use href="#more"/></svg></button></div>
+  </div>
+  <div class="selected-bar"><span>已选 2 首</span><button>下一首播放</button><button>加入歌单</button></div>
+</aside>
+
+<aside class="queue-drawer playlists-drawer" data-panel="playlists" hidden>
+  <header class="drawer-head"><div><h2>歌单</h2><p>自建歌单与“我喜欢的”自动收藏</p></div><button class="icon" data-close="queue"><svg><use href="#close"/></svg></button></header>
+  <button class="new-playlist" data-open="playlist-form"><svg><use href="#plus"/></svg>新建歌单</button>
+  <div class="drawer-playlist-list">
+    <button class="drawer-playlist" data-open="playlist-detail"><div class="mini-mosaic"><img src="assets/rain-cover.png"/><i class="g-violet"></i><i class="g-blue"></i><i class="g-rose"></i></div><div><b>雨夜独行</b><span>12 首 · 42 分钟</span></div><svg><use href="#right"/></svg></button>
+    <button class="drawer-playlist"><div class="mini-mosaic"><i class="g-violet"></i><i class="g-indigo"></i><i class="g-blue"></i><i class="g-cyan"></i></div><div><b>练歌循环</b><span>8 首 · 29 分钟</span></div><svg><use href="#right"/></svg></button>
+    <button class="drawer-playlist"><div class="mini-mosaic"><i class="g-rose"></i><i class="g-amber"></i><i class="g-violet"></i><i class="g-green"></i></div><div><b>温柔合唱</b><span>16 首 · 58 分钟</span></div><svg><use href="#right"/></svg></button>
+    <button class="drawer-playlist"><div class="mini-mosaic favorite-mini"><svg><use href="#heart"/></svg></div><div><b>我的收藏</b><span>4 首 · 星标作品自动收录</span></div><svg><use href="#right"/></svg></button>
+  </div>
+  <footer class="queue-footer"><button class="ghost" data-open="playlists">管理全部歌单</button></footer>
+</aside>
+
+<div class="drawer-scrim" data-close="queue"></div>
+
+<section class="modal-backdrop" data-panel="artwork" hidden>
+  <div class="artwork-modal" role="dialog" aria-modal="true" aria-label="歌曲宣传图设置">
+    <header><div><h2>歌曲宣传图</h2><p>用于播放器封面、模糊背景和队列缩略图</p></div><button class="icon" data-close="artwork"><svg><use href="#close"/></svg></button></header>
+    <div class="artwork-modal-body">
+      <div class="artwork-preview"><img src="assets/rain-cover.png"/><span>1:1 预览</span></div>
+      <div class="artwork-options">
+        <label class="art-option selected"><span class="radio"></span><div><b>手动指定图片</b><small>优先级最高，仅保存展示关联，不修改 MP3</small></div><button class="ghost small">选择图片</button></label>
+        <label class="art-option"><span class="radio"></span><div><b>自动读取同目录封面</b><small>支持与音频同名的 cover.jpg / .png，或目录 cover.jpg</small></div><span class="option-state">未找到</span></label>
+        <label class="art-option"><span class="radio"></span><div><b>读取音频内嵌封面</b><small>MP3 / FLAC 等格式可用时读取；不会重写音频标签</small></div><span class="option-state">后续支持</span></label>
+        <label class="art-option"><span class="radio"></span><div><b>Voxune 品牌缺省图</b><small>深紫唱片纹理 + 歌曲首字，无图时始终完整显示</small></div><span class="default-swatch">V</span></label>
+      </div>
+    </div>
+    <div class="upload-note"><svg><use href="#image"/></svg>建议使用 1200 × 1200 以上的正方形 JPG / PNG / WebP；支持本地图片，不上传到在线服务。</div>
+    <footer><button class="text-danger" data-toast="将恢复品牌缺省图">恢复缺省图</button><div><button class="ghost" data-close="artwork">取消</button><button class="primary" data-close="artwork">保存设置</button></div></footer>
+  </div>
+</section>
+
+<section class="modal-backdrop" data-panel="playlist-picker" hidden>
+  <div class="compact-modal" role="dialog" aria-modal="true" aria-label="加入歌单">
+    <header><div><h2>加入歌单</h2><p>雨停在你的名字里 · 可同时加入多个歌单</p></div><button class="icon" data-close="playlist-picker"><svg><use href="#close"/></svg></button></header>
+    <label class="modal-search"><svg><use href="#search"/></svg><input placeholder="搜索歌单" readonly/></label>
+    <div class="picker-list">
+      <label><input type="checkbox" checked/><div class="mini-mosaic"><img src="assets/rain-cover.png"/><i class="g-violet"></i><i class="g-blue"></i><i class="g-rose"></i></div><span><b>雨夜独行</b><small>12 首</small></span></label>
+      <label><input type="checkbox"/><div class="mini-mosaic"><i class="g-violet"></i><i class="g-indigo"></i><i class="g-blue"></i><i class="g-cyan"></i></div><span><b>练歌循环</b><small>8 首</small></span></label>
+      <label><input type="checkbox"/><div class="mini-mosaic"><i class="g-rose"></i><i class="g-amber"></i><i class="g-violet"></i><i class="g-green"></i></div><span><b>温柔合唱</b><small>16 首</small></span></label>
+      <label class="auto-favorite"><input type="checkbox" checked disabled/><div class="mini-mosaic favorite-mini"><svg><use href="#heart"/></svg></div><span><b>我的收藏 · 自动</b><small>由星标状态自动收录；点击歌曲星标即可取消收藏</small></span><em>自动</em></label>
+    </div>
+    <button class="new-playlist" data-open="playlist-form"><svg><use href="#plus"/></svg>新建歌单并添加</button>
+    <footer><button class="ghost" data-close="playlist-picker">取消</button><button class="primary" data-close="playlist-picker" data-toast="已更新歌单关联">完成</button></footer>
+  </div>
+</section>
+
+<section class="modal-backdrop" data-panel="playlist-form" hidden>
+  <div class="compact-modal form-modal" role="dialog" aria-modal="true" aria-label="新建歌单">
+    <header><div><h2>新建歌单</h2><p>歌单保存在本机 Voxune 工作区</p></div><button class="icon" data-close="playlist-form"><svg><use href="#close"/></svg></button></header>
+    <div class="form-field"><label for="playlist-name">歌单名称</label><input id="playlist-name" value="雨夜的翻唱" maxlength="40"/><span class="field-count">6 / 40</span></div>
+    <div class="form-field"><label>简介 <i>选填</i></label><textarea rows="3" placeholder="为这个歌单添加一句描述"></textarea></div>
+    <div class="form-field"><label>封面</label><div class="playlist-cover-settings"><div class="mini-mosaic"><i class="g-violet"></i><i class="g-indigo"></i><i class="g-blue"></i><i class="g-cyan"></i></div><div><b>使用前 4 首作品封面自动拼图</b><small>也可以手动选择一张本地图片作为歌单封面</small></div><button class="ghost small">选择图片</button></div></div>
+    <div class="form-check"><span class="checkbox checked"><svg><use href="#check"/></svg></span><div><b>创建后立即添加当前作品</b><small>雨停在你的名字里</small></div></div>
+    <footer><button class="ghost" data-close="playlist-form">取消</button><button class="primary" data-close="playlist-form" data-toast="歌单已创建">创建歌单</button></footer>
+  </div>
+</section>
+
+<section class="track-popover" data-panel="track-menu" hidden>
+  <div class="popover-title">雨停在你的名字里</div>
+  <button><svg><use href="#play"/></svg>下一首播放</button>
+  <button data-open="playlist-picker"><svg><use href="#plus"/></svg>加入歌单</button>
+  <button><svg><use href="#star"/></svg>取消星标</button>
+  <div class="popover-line"></div>
+  <button><svg><use href="#check"/></svg>标记为已定稿</button>
+  <button><svg><use href="#folder"/></svg>在 Finder 中显示</button>
+  <button><svg><use href="#copy"/></svg>复制音频路径</button>
+  <button data-open="artwork"><svg><use href="#image"/></svg>更换宣传图</button>
+  <div class="popover-line"></div>
+  <button><svg><use href="#list"/></svg>从当前队列移除</button>
+  <button class="danger"><svg><use href="#trash"/></svg>删除本地作品…</button>
+</section>
+
+<footer class="player-bar">
+  <div class="bar-progress"><span>01:25</span><div class="progress-track"><i></i><b></b></div><span>03:44</span></div>
+  <div class="bar-song"><img src="assets/rain-cover.png"/><div><b>雨停在你的名字里</b><span>my_voice · 变调 +0</span></div><button class="icon starred"><svg><use href="#star"/></svg></button></div>
+  <div class="bar-controls"><button class="icon"><svg><use href="#shuffle"/></svg></button><button class="icon"><svg><use href="#prev"/></svg></button><button class="main-play" data-play><svg><use href="#pause"/></svg></button><button class="icon"><svg><use href="#next"/></svg></button><button class="icon is-on"><svg><use href="#repeat"/></svg></button></div>
+  <div class="bar-right"><button class="icon"><svg><use href="#volume"/></svg></button><div class="volume-track"><i></i></div><button class="queue-button" data-open="queue"><svg><use href="#list"/></svg><span>队列</span><b>12</b></button></div>
+</footer>
+<div class="error-toast" hidden>音频加载失败，文件可能已被移动或格式不受支持。<button>重新加载</button></div>
+<div class="design-toast" id="toast" hidden></div>
+
+<nav class="screen-switcher"><a href="index.html">总览</a><button data-screen-link="main" class="active">主界面</button><button data-screen-link="queue">队列</button><button data-screen-link="playlists">歌单</button><button data-screen-link="playlist-detail">歌单详情</button><button data-screen-link="artwork">宣传图</button><button data-screen-link="fallback">缺省图</button></nav>
+<script src="refined.js"></script>
+</body>
+</html>

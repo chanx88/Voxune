@@ -212,7 +212,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
-          name: Voxril ${{ env.TAG }}
+          name: Voxune ${{ env.TAG }}
           draft: false
           prerelease: false
           allow_updates: true
@@ -250,7 +250,7 @@ jobs:
 
   # ── R2 镜像：与 release.yml 的 r2-sync 同构，只同步本平台产物 ──
   # 启用前提与开关见 release.yml 注释（vars.R2_SYNC=on + R2_* secrets/vars）。
-  # 两个 job 写同一个 voxril/<tag>/ 版本目录，文件名互不重叠，并行安全。
+  # 两个 job 写同一个 voxune/<tag>/ 版本目录，文件名互不重叠，并行安全。
   r2-sync:
     name: R2 mirror (Windows)
     needs: windows
@@ -277,10 +277,10 @@ jobs:
           mkdir -p dl
           # 必需产物：匹配不到就让 gh 的报错直接留在日志里
           gh release download "$TAG" --repo "$GH_REPO" -D dl \
-            -p 'Voxril_*-setup.exe' -p 'SHA256SUMS-windows.txt'
+            -p 'Voxune_*-setup.exe' -p 'SHA256SUMS-windows.txt'
           # 可选产物：没配签名密钥时不存在
           gh release download "$TAG" --repo "$GH_REPO" -D dl \
-            -p 'latest-windows-x86_64.json' -p 'Voxril_*-setup.exe.sig' \
+            -p 'latest-windows-x86_64.json' -p 'Voxune_*-setup.exe.sig' \
             || echo "::notice title=r2::本平台没有更新包产物（未配置 TAURI_SIGNING_PRIVATE_KEY？）"
           ls -lh dl
 
@@ -291,7 +291,7 @@ jobs:
           : "${PUBLIC_BASE:?未配置 vars.R2_PUBLIC_BASE}"
           for m in dl/latest-*.json; do
             [ -e "$m" ] || continue
-            jq --arg dir "${PUBLIC_BASE}/voxril/${TAG}" '
+            jq --arg dir "${PUBLIC_BASE}/voxune/${TAG}" '
               .platforms |= with_entries(
                 .value.url = ($dir + "/" + (.value.url | split("/") | last)))
             ' "$m" > "$m.new"
@@ -323,7 +323,7 @@ jobs:
             *) bad "缺 https:// 前缀（不要填 <account-id> 占位符本身）" ;;
           esac
           aws --version
-          DEST="s3://${BUCKET}/voxril/${TAG}"
+          DEST="s3://${BUCKET}/voxune/${TAG}"
           for f in dl/*; do
             # 不加 --acl：R2 不支持对象级 ACL，公开读在桶与自定义域上设置
             aws s3 cp "$f" "${DEST}/$(basename "$f")" --no-progress --only-show-errors
@@ -334,7 +334,7 @@ jobs:
           POINTER=latest-windows-x86_64.json
           LATEST=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name 2>&1 || true)
           if [ -f "dl/${POINTER}" ] && [ "$LATEST" = "$TAG" ]; then
-            aws s3 cp "dl/${POINTER}" "s3://${BUCKET}/voxril/${POINTER}" --no-progress --only-show-errors
+            aws s3 cp "dl/${POINTER}" "s3://${BUCKET}/voxune/${POINTER}" --no-progress --only-show-errors
             echo "POINTER_UPDATED=1" >> "$GITHUB_ENV"
           else
             echo "::notice title=r2::根指针未覆盖：GitHub 最新发布=[$LATEST]，本次 tag=[$TAG]，清单存在=$([ -f "dl/${POINTER}" ] && echo yes || echo no)"
@@ -345,9 +345,9 @@ jobs:
         run: |
           set -euo pipefail
           urls=()
-          for f in dl/*; do urls+=("${PUBLIC_BASE}/voxril/${TAG}/$(basename "$f")"); done
+          for f in dl/*; do urls+=("${PUBLIC_BASE}/voxune/${TAG}/$(basename "$f")"); done
           if [ "${POINTER_UPDATED:-0}" = "1" ]; then
-            urls+=("${PUBLIC_BASE}/voxril/latest-windows-x86_64.json")
+            urls+=("${PUBLIC_BASE}/voxune/latest-windows-x86_64.json")
           fi
           for u in "${urls[@]}"; do
             code=$(curl -sI -o /dev/null -w '%{http_code}' --max-time 60 "$u")

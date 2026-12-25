@@ -1209,9 +1209,18 @@ pub async fn open_desktop_lyrics() -> Result<(), String> {
 
 /// 读取 LRC 歌词文件，返回所有歌词行（供前端预览）
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LrcWordPayload {
+    pub text: String,
+    pub start_secs: f64,
+    pub end_secs: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LrcLinePayload {
     pub time_secs: f64,
     pub text: String,
+    #[serde(default)]
+    pub words: Vec<LrcWordPayload>,
 }
 
 #[tauri::command]
@@ -1226,5 +1235,10 @@ pub async fn read_lrc_file(lrc_path: String) -> Result<Vec<LrcLinePayload>, Stri
     Ok(data.lines.iter().map(|l| LrcLinePayload {
         time_secs: l.time_secs,
         text: l.text.clone(),
+        words: l.words.iter().map(|w| LrcWordPayload {
+            text: w.text.clone(),
+            start_secs: w.start_secs,
+            end_secs: w.end_secs,
+        }).collect(),
     }).collect())
 }

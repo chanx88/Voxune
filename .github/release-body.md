@@ -11,10 +11,10 @@
 ## 下载即用
 
 1. 到下方 Assets 下载安装包：macOS 选 `.dmg`，Windows 选 `x64-setup.exe`
-2. macOS：双击 `.dmg`，把 **Voxril** 拖进「应用程序」；Windows：运行安装包，可在「选择安装位置」页面自定义安装目录
+2. macOS：双击 `.dmg`，把 **Voxune** 拖进「应用程序」；Windows：运行安装包，可在「选择安装位置」页面自定义安装目录
 3. 首次启动会先让你确认数据目录（默认 `<安装目录>\data`，弹窗显示该磁盘剩余空间，C 盘紧张可换盘）；随后自动创建内置 Python 环境并下载模型（约 1 GB），进度显示在界面里，**这段时间别关掉它**
 
-> 从 GitHub 下载慢？同一份安装包镜像在 R2：`https://dl.cosvast.cn/voxril/<本 tag>/`，文件名与下方 Assets 完全一致。
+> 从 GitHub 下载慢？同一份安装包镜像在 R2：`https://dl.cosvast.cn/voxune/<本 tag>/`，文件名与下方 Assets 完全一致。
 
 ## 硬件要求
 
@@ -35,7 +35,7 @@
 如果提示「无法验证开发者」或「已损坏」，执行一次：
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/Voxril.app
+xattr -dr com.apple.quarantine /Applications/Voxune.app
 ```
 
 已签名的版本不需要这一步，直接双击即可。
@@ -55,10 +55,10 @@ The **GPU acceleration** feature (install CUDA PyTorch from the **Model Manageme
 ### Download & run
 
 1. Grab the installer from Assets below — `.dmg` for macOS, `x64-setup.exe` for Windows
-2. macOS: open the `.dmg` and drag **Voxril** into **Applications**; Windows: run the installer and pick any folder on the **Choose Install Location** page
+2. macOS: open the `.dmg` and drag **Voxune** into **Applications**; Windows: run the installer and pick any folder on the **Choose Install Location** page
 3. On first launch confirm the data folder (default `<install folder>\data`; the dialog shows free space on that drive — move off `C:` if needed). Then it creates the bundled Python environment and downloads models (~1 GB); progress is shown in the app, **don't quit while it runs**
 
-> GitHub download too slow from your region? The identical files are mirrored on R2: `https://dl.cosvast.cn/voxril/<this tag>/` — same filenames as the Assets below.
+> GitHub download too slow from your region? The identical files are mirrored on R2: `https://dl.cosvast.cn/voxune/<this tag>/` — same filenames as the Assets below.
 
 ### Hardware requirements
 
@@ -74,4 +74,4 @@ The **GPU acceleration** feature (install CUDA PyTorch from the **Model Manageme
 Intel Macs are not supported. Python is bundled; no system Python needed.
 macOS uses PyTorch MPS; the Windows build runs on CPU by default and can enable GPU training by installing CUDA PyTorch from the **Model Management** page (experimental).
 
-Unsigned macOS builds need `xattr -dr com.apple.quarantine /Applications/Voxril.app`.
+Unsigned macOS builds need `xattr -dr com.apple.quarantine /Applications/Voxune.app`.

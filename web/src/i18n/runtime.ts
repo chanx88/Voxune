@@ -10,7 +10,7 @@ export type MsgParams = Record<string, string | number>
 export const messages: Record<Lang, Messages> = { zh, en }
 
 function detectLang(): Lang {
-  const saved = localStorage.getItem('voxril-lang') as Lang | null
+  const saved = localStorage.getItem('voxune-lang') as Lang | null
   if (saved === 'zh' || saved === 'en') return saved
   return navigator.language.startsWith('zh') ? 'zh' : 'en'
 }

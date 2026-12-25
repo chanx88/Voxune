@@ -76,7 +76,7 @@
 }
 .ant-btn-default:hover {
   border-color: var(--color-border-strong) !important;
-  background: #1e2a3d !important;
+  background: var(--color-hover-solid) !important;
 }
 
 /* Alert */
@@ -157,7 +157,7 @@
   background: var(--color-bg-elevated) !important;
   border: 1px solid var(--color-border-subtle) !important;
   border-radius: var(--radius-2xl) !important;
-  box-shadow: 0 16px 48px rgba(0,0,0,0.7) !important;
+  box-shadow: var(--shadow-lg) !important;
   padding: 0 !important;
 }
 .ant-modal-header {
@@ -184,12 +184,21 @@
 }
 
 /* Tooltip */
+.ant-tooltip-container,
+.ant-tooltip { pointer-events: none; }
+.ant-tooltip {
+  --ant-tooltip-arrow-background-color: var(--color-bg-hover);
+}
+.ant-tooltip-container,
 .ant-tooltip-inner {
+  min-height: 0 !important;
   background: var(--color-bg-hover) !important;
   border: 1px solid var(--color-border-default) !important;
-  border-radius: var(--radius-lg) !important;
+  border-radius: 7px !important;
+  color: var(--color-text-primary) !important;
   font-size: 12px !important;
-  padding: 5px 10px !important;
+  line-height: 18px !important;
+  padding: 4px 9px !important;
   box-shadow: var(--shadow-md) !important;
 }
 
@@ -206,7 +215,7 @@
   padding: 0 6px !important;
   height: auto !important;
 }
-.ant-input-group-addon .ant-btn-link:hover { color: #fff !important; }
+.ant-input-group-addon .ant-btn-link:hover { color: var(--color-primary-hover) !important; }
 
 /* Tabs */
 .ant-tabs-tab {

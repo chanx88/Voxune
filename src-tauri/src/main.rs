@@ -9,12 +9,13 @@ mod gpu;
 mod model_download;
 mod os_integration;
 mod recorder;
+mod prefs_migration;
 mod state;
 
-// 共享内核：业务逻辑已抽到 voxril-core（零 tauri 依赖），这里以 re-export 的方式
+// 共享内核：业务逻辑已抽到 voxune-core（零 tauri 依赖），这里以 re-export 的方式
 // 引入，使原有 `crate::workspace_layout` / `crate::run_manifest` 等路径保持可用。
-// 新增代码请直接写 `voxril_core::xxx`，不要在这里加 `mod`。
-pub(crate) use voxril_core::{
+// 新增代码请直接写 `voxune_core::xxx`，不要在这里加 `mod`。
+pub(crate) use voxune_core::{
     cleanup, database, decode_audio, download_settings, platform, process_killer, python,
     resources, run_manifest, task_scheduler, utils, workspace_layout,
 };
@@ -75,7 +76,7 @@ fn setup_onnxruntime_dylib() {}
 
 #[tokio::main]
 async fn main() {
-    // ⚠️ 子命令路由：`voxril decode-audio --input ... --sr ...`
+    // ⚠️ 子命令路由：`voxune decode-audio --input ... --sr ...`
     //     用 Rust symphonia 解码音频，输出 raw f32 PCM 到 stdout。
     //     替换 Python ffmpeg/PyAV 子进程，消除系统依赖。
     let args: Vec<String> = std::env::args().collect();
@@ -87,6 +88,7 @@ async fn main() {
     // ═══════════════════════════════════════════════
     //  单实例锁定：防止用户重复打开应用
     // ═══════════════════════════════════════════════
+    // 与旧版共用锁，防止两个 Bundle Identifier 同时写同一个作品数据库。
     let lock_dir = dirs::data_dir()
         .unwrap_or_else(|| PathBuf::from("."))
         .join("com.voxril.app");
@@ -111,7 +113,7 @@ async fn main() {
             }
             Err(_) => {
                 // 另一个实例确实持有锁
-                eprintln!("Voxril 已在运行中");
+                eprintln!("Voxune 已在运行中");
                 std::process::exit(0);
             }
         },
@@ -124,6 +126,7 @@ async fn main() {
 
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
 
+    prefs_migration::migrate_legacy_webkit_data();
     setup_onnxruntime_dylib();
 
     let app_state = AppState::new().await.expect("Failed to initialize app state");
@@ -191,7 +194,7 @@ async fn main() {
                           crate::os_integration::save_window_state(&data_dir_ws, &win_for_close);
                           // 清理放到独立线程：不要在 UI 回调里新建/阻塞 runtime。
                           // 在部分环境下嵌套 runtime 会 panic，而 panic=abort 会直接
-                          // 表现为系统弹「Voxril 意外退出」。
+                          // 表现为系统弹「Voxune 意外退出」。
                           let handle_thread = handle_clone.clone();
                           let (done_tx, done_rx) = std::sync::mpsc::channel::<()>();
                           std::thread::spawn(move || {
@@ -208,7 +211,7 @@ async fn main() {
                           let _ = done_rx.recv_timeout(std::time::Duration::from_secs(5));
                           // Windows/Linux：关掉主窗就该结束整个应用。Tauri 要"所有窗口都关闭"
                           // 才退出事件循环——桌面歌词悬浮窗也是窗口，只要它开过，
-                          // 主窗关了进程还挂着（issue：Windows 关闭窗口后 voxril 进程残留）。
+                          // 主窗关了进程还挂着（issue：Windows 关闭窗口后 voxune 进程残留）。
                           // macOS 保留 Dock 常驻语义，不动。
                           #[cfg(not(target_os = "macos"))]
                           handle_clone.exit(0);
@@ -220,7 +223,7 @@ async fn main() {
                  // 字幕偏好回填给音频引擎：歌词线程只读原子全局，不认识数据库
                  {
                      let state = handle.state::<AppState>();
-                     let s = voxril_core::lyrics_settings::LyricsSettings::load(&state.db).await;
+                     let s = voxune_core::lyrics_settings::LyricsSettings::load(&state.db).await;
                      crate::audio_engine::accompaniment::LYRICS_MIN_HOLD_MS
                          .store(s.min_line_hold_ms, std::sync::atomic::Ordering::Relaxed);
                  }

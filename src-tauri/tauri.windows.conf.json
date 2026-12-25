@@ -23,8 +23,8 @@
       "../licenses",
       "bin/windows-x64"
     ],
-    "shortDescription": "Voxril - Local AI Voice Cover Maker for Windows",
-    "longDescription": "Voxril turns any song into a cover sung in your own voice, fully offline. Train a voice model from a few minutes of audio, separate vocals, convert them, and export the finished cover. Powered by RVC.",
+    "shortDescription": "Voxune - Local AI Voice Cover Maker for Windows",
+    "longDescription": "Voxune turns any song into a cover sung in your own voice, fully offline. Train a voice model from a few minutes of audio, separate vocals, convert them, and export the finished cover. Powered by RVC.",
     "windows": {
       "webviewInstallMode": {
         "type": "downloadBootstrapper"

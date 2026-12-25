@@ -94,6 +94,9 @@ pub struct CoverRequest {
     /// 生成配置；缺省即使用默认配置。
     #[serde(default)]
     pub params: Option<CoverParams>,
+    /// 随歌曲一起选中的歌词文件；成品生成后由前端建立成品 ↔ 歌词关联。
+    #[serde(default)]
+    pub lyric_path: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -108,6 +111,8 @@ pub struct CoverResponse {
     pub mixed_bytes: u64,
     /// WAV 母带字节数；不存在时为 None。
     pub master_bytes: Option<u64>,
+    /// 随翻唱一起关联的歌词文件；调用方未提供时为 None。
+    pub lyric_path: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -339,7 +344,13 @@ async fn run_cover(
     );
 
     // 混音成品是用户最终拿到的那一份，参数快照随它一起入库
-    let params_snapshot = serde_json::json!({
+    let lyric_path = request
+        .lyric_path
+        .as_deref()
+        .map(str::trim)
+        .filter(|p| !p.is_empty())
+        .map(str::to_string);
+    let mut snapshot = serde_json::json!({
         "model": request.model_name.trim(),
         "transpose": params.transpose,
         "f0_method": params.f0_method,
@@ -353,8 +364,11 @@ async fn run_cover(
         "auto_vocal_gain": auto_vocal_gain,
         "gain_version": params.gain_version,
         "target_lufs": source_lufs,
-    })
-    .to_string();
+    });
+    if let Some(lp) = &lyric_path {
+        snapshot["lyric_path"] = serde_json::Value::String(lp.clone());
+    }
+    let params_snapshot = snapshot.to_string();
     emit_stage(app, event_id, "merge", 45, "正在混合人声与伴奏...");
     let merged = infer::do_merge_audio(
         converted.output_path,
@@ -386,6 +400,7 @@ async fn run_cover(
         master_path: merged.master_path,
         mixed_bytes,
         master_bytes,
+        lyric_path,
     })
 }
 

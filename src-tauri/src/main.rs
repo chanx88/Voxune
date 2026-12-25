@@ -450,6 +450,15 @@ async fn main() {
             commands::live::open_desktop_lyrics,
             commands::live::read_lrc_file,
             commands::live::list_separated_songs,
+            commands::song_download::search_songs,
+            commands::song_download::list_downloaded_songs,
+            commands::song_download::list_download_tasks,
+            commands::song_download::start_song_download,
+            commands::song_download::cancel_song_download,
+            commands::song_download::download_song_lyrics,
+            commands::song_download::import_song_lrc,
+            commands::song_download::remove_downloaded_song,
+            commands::song_download::import_songs_to_library,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

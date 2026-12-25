@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>曲库 V1 · 搜索 / 下载 / 歌词 / 一键翻唱设计稿</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f0f5;color:#28222e;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC',sans-serif}
+.wrap{max-width:1240px;margin:auto;padding:48px 40px 60px}
+.kicker{font-size:9px;letter-spacing:.2em;color:#8758cf;font-weight:600}
+h1{font-size:34px;letter-spacing:-1px;margin:12px 0}
+.intro{font-size:12px;line-height:1.9;color:#797080;max-width:840px}
+.actions{display:flex;gap:10px;margin:22px 0 30px}
+.actions a{padding:11px 16px;border-radius:9px;background:#7c3aed;color:#fff;text-decoration:none;font-size:11px}
+.actions a.secondary{background:#fff;color:#684783;border:1px solid #ded5e7}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:22px}
+.overview-card{background:#fff;border:1px solid #e4dee9;border-radius:16px;padding:20px}
+.overview-card.wide{grid-column:1/-1}
+.overview-card h2{font-size:16px;margin:0 0 8px}
+.overview-card p{font-size:10px;color:#857b8e;line-height:1.8;margin:0 0 16px}
+.overview-card img{display:block;width:100%;border-radius:10px;border:1px solid #21172b}
+.rule{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.rule>div{padding:17px;border-radius:11px;background:#faf8fc;border:1px solid #ece6f1}
+.rule b{font-size:12px;color:#5c3a79}
+.rule p{font-size:10px;line-height:1.85;color:#81778a;margin:8px 0 0}
+.note{margin-top:22px;padding:18px 21px;border-radius:12px;background:#241831;color:#bfb0cc;font-size:11px;line-height:1.9}
+.note b{color:#e0c8f8}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.rule{grid-template-columns:1fr}.wrap{padding:32px 22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">VOXUNE · SONG LIBRARY V1</div>
+  <h1>曲库：搜索、下载、歌词与一键翻唱</h1>
+  <p class="intro">方案 C 的落地设计稿：曲库作为一级入口，串起在线搜索 → 下载音频与同名歌词 → 本地管理 → 一键翻唱 → 成品自动带歌词播放。新增 8 个画面，覆盖主页、搜索、下载任务、歌曲详情、翻唱预填、翻唱结果、播放器与空态/异常/删除。</p>
+  <div class="actions">
+    <a href="songs.html">打开可交互设计稿</a>
+    <a class="secondary" href="songs.html?bare=1">无导航界面</a>
+    <a class="secondary" href="songs.html?bare=1&screen=player">直接看 07 播放器</a>
+  </div>
+
+  <div class="grid">
+    <div class="overview-card"><h2>01 曲库主页</h2><p>顶部统计、导入入口、搜索条；列表按「已下载 / 翻唱过 / 下载任务」分页签，列含歌曲与歌手、时长、歌词状态、大小与操作。</p><img src="01-library-home.png" alt="曲库主页"/></div>
+    <div class="overview-card"><h2>02 搜索与结果</h2><p>搜索结果为在线歌曲，标出 VIP、已下载与歌词状态；未下载直接「下载 320k」，已下载提供「去翻唱」。提示文案说明歌词会自动匹配为同名 .lrc。</p><img src="02-search-results.png" alt="搜索与结果"/></div>
+    <div class="overview-card wide"><h2>03 下载任务</h2><p>最多同时下载 2 首，任务卡展示阶段、进度、已下载/总大小；进行中可取消，完成提供播放/翻唱/定位，失败提供重试/移除，完成但无歌词提供搜索歌词/导入 LRC。</p><img src="03-download-tasks.png" alt="下载任务"/></div>
+    <div class="overview-card"><h2>04 歌曲详情</h2><p>封面首字、音质、歌词状态；操作含一键翻唱、播放原曲、替换歌词、导入 LRC、定位与删除；元信息展示音频与 .lrc 路径、翻唱次数，并预览前几行歌词。</p><img src="04-song-detail.png" alt="歌曲详情"/></div>
+    <div class="overview-card"><h2>05 一键翻唱</h2><p>从曲库点「翻唱」跳到翻唱页并预填歌曲与歌词；页面显示「歌词已关联」提示，保留原有选声音、生成配置与进度流程。</p><img src="05-cover-prefill.png" alt="一键翻唱"/></div>
+    <div class="overview-card wide"><h2>06 翻唱结果</h2><p>生成完成后展示交付件与母带标签、歌词已自动关联提示；主按钮「播放并查看歌词」直接进入播放器，同时保留定位、再生成与换歌。</p><img src="06-cover-result.png" alt="翻唱结果"/></div>
+    <div class="overview-card wide"><h2>07 播放器自动带歌词</h2><p>沿用现有沉浸式播放器（唱片在左、歌词在右），成品通过本地歌词关联自动加载原曲歌词，无需手动搜索或导入。</p><img src="07-player-lyrics.png" alt="播放器自动带歌词"/></div>
+    <div class="overview-card wide"><h2>08 空态 / 异常 / 删除</h2><p>空曲库引导导入；搜索无结果可换关键词或导入本地；已下载无歌词可搜索歌词/导入 LRC/仍要翻唱；下载失败可重试或移除；删除确认默认同时删除同名 .lrc，音频移入回收站可恢复。</p><img src="08-empty-and-errors.png" alt="空态与异常"/></div>
+  </div>
+
+  <div class="rule">
+    <div><b>下载落盘</b><p>音频保存到 <code>inputs/raw/下载/</code>，同名 <code>.lrc</code> 与音频放一起；先写 .part，完成后改名，避免半截文件被列表扫到。</p></div>
+    <div><b>音源与音质</b><p>只接网易云音乐：优先 320k MP3，接口不可用时回退 128k 外链；不可下载（版权/受限）会明确报错，不生成空文件。</p></div>
+    <div><b>歌词自动关联</b><p>翻唱请求带 <code>lyric_path</code>，成品返回后写入本地关联（音频路径 → 歌词路径）；播放器优先读取该关联，另存进成品参数快照便于追溯。</p></div>
+  </div>
+
+  <div class="note">
+    <b>与真实实现的对应：</b>页面使用现有 Ant Design 6 组件与主题变量（自动适配深色 / 浅色），不沿用本设计稿中的硬编码深色；本文件夹的示例歌曲与歌词仅用于示意版式。<br/>
+    <b>线程与容错：</b>下载在后台运行，切换页面不中断；同一首歌进行中的任务会复用；取消会删除未完成的 .part；补歌词/导入 LRC/删除都同步刷新索引与任务状态。
+  </div>
+</div>
+</body>
+</html>

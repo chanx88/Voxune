@@ -1,4 +1,4 @@
-import { cover, infer, models, player, record, settings, shell, train, trainSteps } from './dict'
+import { cover, infer, models, player, record, settings, shell, songs, train, trainSteps } from './dict'
 
 const zh = {
   // ── App ──
@@ -6,6 +6,7 @@ const zh = {
 
   // ── Navigation ──
   'nav.cover': '一键翻唱',
+  'nav.songs': '曲库',
   'nav.train': '训练模型',
   'nav.uvr': '人声分离',
   'nav.infer': '语音转换',
@@ -404,6 +405,7 @@ const zh = {
   ...settings.zh,
   ...player.zh,
   ...shell.zh,
+  ...songs.zh,
 }
 
 export default zh

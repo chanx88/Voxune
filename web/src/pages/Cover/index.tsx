@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Alert, Button, Col, Collapse, Drawer, Empty, Progress, Row, Segmented, Select, Slider, Spin, Steps, Tag, Tooltip, Typography, message } from 'antd'
 import {
   AudioOutlined,
+  CloudDownloadOutlined,
   CustomerServiceOutlined,
+  FileTextOutlined,
   FolderOpenOutlined,
   PlayCircleOutlined,
   QuestionCircleOutlined,
@@ -13,7 +15,7 @@ import {
   ThunderboltOutlined,
   UploadOutlined,
 } from '@ant-design/icons'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { open } from '@tauri-apps/plugin-dialog'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import LogViewer from '../../components/LogViewer'
@@ -61,6 +63,11 @@ function ParamLabel({ text, tip }: { text: string; tip: string }) {
   )
 }
 
+interface CoverRouteState {
+  songPath?: string
+  lyricPath?: string
+}
+
 const F0_LABEL_KEYS: Record<string, string> = {
   rmvpe: 'cover.f0_rmvpe',
   harvest: 'cover.f0_harvest',
@@ -86,6 +93,8 @@ function matchPreset(p: CoverParams): CoverPresetKey | 'custom' {
 
 export default function CoverPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const routeState = location.state as CoverRouteState | null
   const { t } = useI18n()
   const running = useCoverStore((s) => s.running)
   const stage = useCoverStore((s) => s.stage)
@@ -104,7 +113,9 @@ export default function CoverPage() {
   const [loadingVoices, setLoadingVoices] = useState(true)
   const [selected, setSelected] = useState('')
   const [params, setParams] = useState<CoverParams>(DEFAULT_COVER_PARAMS)
-  const [songPath, setSongPath] = useState('')
+  const [songPath, setSongPath] = useState(() => routeState?.songPath || '')
+  const [lyricPath, setLyricPath] = useState(() => routeState?.lyricPath || '')
+  const [fromLibrary, setFromLibrary] = useState(() => !!routeState?.songPath)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [elapsedMs, setElapsedMs] = useState(0)
 
@@ -173,7 +184,11 @@ export default function CoverPage() {
         title: t('cover.pick_song'),
         filters: [{ name: 'Audio', extensions: ['mp3', 'wav', 'flac', 'ogg', 'm4a', 'aac'] }],
       })
-      if (typeof sel === 'string') setSongPath(sel)
+      if (typeof sel === 'string') {
+        setSongPath(sel)
+        setLyricPath('')
+        setFromLibrary(false)
+      }
     } catch (e) {
       message.error(t('cover.pick_song_failed', { msg: String(e) }))
     }
@@ -208,7 +223,12 @@ export default function CoverPage() {
       message.warning(t('cover.warn_select_song'))
       return
     }
-    await start({ model_name: selectedVoice.model_name, song_path: songPath, params })
+    await start({
+      model_name: selectedVoice.model_name,
+      song_path: songPath,
+      params,
+      lyric_path: lyricPath || undefined,
+    })
   }
 
   const stepIndex = stage === 'done' ? STAGES.length : STAGES.findIndex((s) => s.key === stage)
@@ -310,12 +330,30 @@ export default function CoverPage() {
               </Button>
             </Col>
             <Col>
+              <Button icon={<CloudDownloadOutlined />} onClick={() => navigate('/songs')} disabled={running} style={{ height: 44 }}>
+                {t('cover.from_library')}
+              </Button>
+            </Col>
+            <Col>
               <Button icon={<SettingOutlined />} onClick={() => setSettingsOpen(true)} disabled={running} style={{ height: 44 }}>
                 {t('cover.settings')}
               </Button>
             </Col>
           </Row>
           {songPath && <Alert type="info" showIcon message={songName} style={{ fontSize: 12 }} />}
+          {songPath && lyricPath && (
+            <Alert
+              type="success"
+              showIcon
+              icon={<FileTextOutlined />}
+              message={t('cover.lyric_attached', { name: lyricPath.split(/[\\/]/).pop() || lyricPath })}
+              description={t('cover.lyric_linked')}
+              style={{ fontSize: 12 }}
+            />
+          )}
+          {songPath && !lyricPath && fromLibrary && (
+            <Alert type="warning" showIcon message={t('cover.lyric_none_warn')} style={{ fontSize: 12 }} />
+          )}
           <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>{t('cover.default_params_hint', { voice: selectedVoice?.voice || t('cover.this_voice') })}</div>
         </div>
       </div>
@@ -422,7 +460,25 @@ export default function CoverPage() {
                 </Tag>
               )}
             </div>
+            {result.lyric_path && (
+              <Alert
+                type="success"
+                showIcon
+                icon={<FileTextOutlined />}
+                message={t('cover.lyric_linked')}
+                style={{ fontSize: 12 }}
+              />
+            )}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <Button
+                type="primary"
+                size="small"
+                icon={<PlayCircleOutlined />}
+                disabled={running}
+                onClick={() => navigate('/player', { state: { path: result.mixed_path, autoplay: true } })}
+              >
+                {t('cover.open_player_lyrics')}
+              </Button>
               <Button size="small" icon={<FolderOpenOutlined />} onClick={() => revealPath(result.mixed_path)}>
                 {t('library.reveal_in_folder')}
               </Button>
@@ -440,6 +496,8 @@ export default function CoverPage() {
                 size="small"
                 onClick={() => {
                   setSongPath('')
+                  setLyricPath('')
+                  setFromLibrary(false)
                   reset()
                 }}
                 disabled={running}

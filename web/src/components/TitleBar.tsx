@@ -8,6 +8,7 @@ import {
   SettingOutlined,
   AppstoreOutlined,
   CustomerServiceFilled,
+  CloudDownloadOutlined,
   DownOutlined,
 } from '@ant-design/icons'
 
@@ -234,6 +235,13 @@ export default function TitleBar() {
         </Link>
         <Link to="/cover" style={navItemStyle(coverActive)} className={coverActive ? 'app-nav-main-link' : undefined}>
           {t('nav.cover')}
+        </Link>
+        <Link
+          to="/songs"
+          style={navItemStyle(active === '/songs')}
+          className={`app-songs-nav${active === '/songs' ? ' app-nav-main-link' : ''}`}
+        >
+          {active === '/songs' && <CloudDownloadOutlined />}{t('nav.songs')}
         </Link>
         <Link to="/live" style={navItemStyle(active === '/live')} className={active === '/live' ? 'app-nav-main-link' : undefined}>
           {t('nav.ai_sing')}

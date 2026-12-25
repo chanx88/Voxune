@@ -15,9 +15,11 @@ import LiveSingingPage from './pages/LiveSinging'
 import DesktopLyricsPage from './pages/DesktopLyrics'
 import SettingsPage from './pages/Settings'
 import ModelsPage from './pages/Models'
+import SongsPage from './pages/Songs'
 import { getAntdTokens, getAntdComponentTokens, darkThemePalette, lightThemePalette } from './styles/tokens'
 import { initThemeSync, useThemeStore } from './store/themeStore'
 import { initModelDownloadSync } from './store/modelDownloadStore'
+import { initSongDownloadSync } from './store/downloadStore'
 import { LocaleProvider, useI18n, type Lang } from './i18n'
 
 const antdLocales: Record<Lang, any> = { zh: zhCN, en: enUS }
@@ -52,6 +54,11 @@ function AppInner() {
     void initModelDownloadSync()
   }, [])
 
+  // 全局订阅曲库下载进度：任务在后台跑，切到别的页面再回来也能看到实时状态
+  useEffect(() => {
+    void initSongDownloadSync()
+  }, [])
+
   return (
     <ConfigProvider
       locale={antdLocales[lang]}
@@ -72,6 +79,7 @@ function AppInner() {
               <Routes>
                 <Route path="/" element={<CoverPage />} />
                 <Route path="/cover" element={<CoverPage />} />
+                <Route path="/songs" element={<SongsPage />} />
                 <Route path="/player" element={<PlayerPage />} />
                 <Route path="/train" element={<TrainPage />} />
                 <Route path="/infer" element={<InferPage />} />

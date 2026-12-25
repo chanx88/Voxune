@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>曲库 · 搜索 / 下载 / 歌词 / 一键翻唱设计稿</title>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg">
+<symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.3 4.3 0 0 1-.5 8.5H7Z"/><path d="M12 12v6m-2.5-2.5L12 18l2.5-2.5"/></symbol>
+<symbol id="import" viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="M7 5v14M18 6l-8 6 8 6V6Z"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M17 5v14M6 6l8 6-8 6V6Z"/></symbol>
+<symbol id="shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5ZM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v5M14 11v5"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M18.5 9A7 7 0 0 0 6 6.5L4 11M5.5 15A7 7 0 0 0 18 17.5l2-4.5"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+</svg>
+
+<header class="appbar">
+  <div class="traffic"><i></i><i></i><i></i></div>
+  <div class="brand"><b>V</b><span>Voxune</span></div>
+  <nav>
+    <button class="nav-item">播放</button>
+    <button class="nav-item">一键翻唱</button>
+    <button class="nav-item active" data-nav="songs"><svg><use href="#cloud"/></svg>曲库</button>
+    <button class="nav-item">AI 跟唱</button>
+    <button class="nav-item">高级功能<svg><use href="#chevron"/></svg></button>
+  </nav>
+  <button class="icon app-settings"><svg><use href="#settings"/></svg></button>
+</header>
+
+<!-- 01 曲库主页 -->
+<main class="stage" data-screen="home">
+  <div class="page-head">
+    <div class="badge"><svg><use href="#cloud"/></svg></div>
+    <div><h1>曲库</h1><p>搜索歌曲并下载到本地，自动匹配歌词，翻唱后播放自动带歌词</p></div>
+    <div class="head-stats">
+      <span>已下载 6 首</span><i></i><span>本地占用 34.6 MB</span><i></i><span>翻唱过 2 首</span>
+      <button class="ghost"><svg><use href="#import"/></svg>导入本地文件</button>
+    </div>
+  </div>
+
+  <section class="panel search-card">
+    <div class="search-box">
+      <div class="search-field"><svg><use href="#search"/></svg><span class="ph">搜索歌曲或歌手，回车在线搜索并下载</span></div>
+      <button class="primary" data-open="search"><svg><use href="#search"/></svg>搜索下载</button>
+    </div>
+    <small>下载的歌曲保存在 inputs/raw/下载/，同名 .lrc 与音频放在一起</small>
+  </section>
+
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="active">已下载 6</button>
+      <button>翻唱过 2</button>
+      <button>下载任务 3 <b>进行中 1</b></button>
+    </div>
+    <div class="right"><button class="ghost" data-toast="已刷新曲库"><svg><use href="#refresh"/></svg>刷新</button></div>
+  </div>
+
+  <section class="panel table">
+    <div class="thead"><span>歌曲 / 歌手</span><span>时长</span><span>歌词</span><span>大小</span><span>操作</span></div>
+    <div class="trow" data-open="detail">
+      <div class="song-cell"><div class="cover">雨</div><div><b>雨停在你的名字里</b><small>Adeline Yeo <span class="tag violet">翻唱 2 次</span></small></div></div>
+      <time>3:34</time><span><span class="tag green"><svg width="11" height="11"><use href="#check"/></svg>含歌词</span></span><span class="size">8.2 MB</span>
+      <div class="acts"><button class="icon"><svg><use href="#play"/></svg></button><button class="ghost" data-open="cover"><svg><use href="#bolt"/></svg>翻唱</button><button class="icon"><svg><use href="#more"/></svg></button></div>
+    </div>
+    <div class="trow" data-open="detail">
+      <div class="song-cell"><div class="cover">晴</div><div><b>晴天</b><small>周杰伦</small></div></div>
+      <time>4:29</time><span><span class="tag green"><svg width="11" height="11"><use href="#check"/></svg>含歌词</span></span><span class="size">10.3 MB</span>
+      <div class="acts"><button class="icon"><svg><use href="#play"/></svg></button><button class="ghost"><svg><use href="#bolt"/></svg>翻唱</button><button class="icon"><svg><use href="#more"/></svg></button></div>
+    </div>
+    <div class="trow" data-open="detail">
+      <div class="song-cell"><div class="cover">七</div><div><b>七里香</b><small>周杰伦 <span class="tag violet">翻唱 1 次</span></small></div></div>
+      <time>4:59</time><span><span class="tag green">含歌词</span></span><span class="size">11.5 MB</span>
+      <div class="acts"><button class="icon"><svg><use href="#play"/></svg></button><button class="ghost"><svg><use href="#bolt"/></svg>翻唱</button><button class="icon"><svg><use href="#more"/></svg></button></div>
+    </div>
+    <div class="trow" data-open="detail">
+      <div class="song-cell"><div class="cover">稻</div><div><b>稻香</b><small>周杰伦</small></div></div>
+      <time>3:43</time><span><span class="tag gold">仅文本</span></span><span class="size">8.5 MB</span>
+      <div class="acts"><button class="icon"><svg><use href="#play"/></svg></button><button class="ghost"><svg><use href="#bolt"/></svg>翻唱</button><button class="icon"><svg><use href="#more"/></svg></button></div>
+    </div>
+    <div class="trow" data-open="detail">
+      <div class="song-cell"><div class="cover">夜</div><div><b>夜曲</b><small>周杰伦</small></div></div>
+      <time>3:46</time><span><span class="tag plain">无歌词</span></span><span class="size">3.7 MB</span>
+      <div class="acts"><button class="icon"><svg><use href="#play"/></svg></button><button class="ghost"><svg><use href="#bolt"/></svg>翻唱</button><button class="icon"><svg><use href="#more"/></svg></button></div>
+    </div>
+    <div class="trow" data-open="detail">
+      <div class="song-cell"><div class="cover">米</div><div><b>米店</b><small>张玮玮和郭龙 <span class="tag plain">本地导入</span></small></div></div>
+      <time>5:12</time><span><span class="tag green">含歌词</span></span><span class="size">9.0 MB</span>
+      <div class="acts"><button class="icon"><svg><use href="#play"/></svg></button><button class="ghost"><svg><use href="#bolt"/></svg>翻唱</button><button class="icon"><svg><use href="#more"/></svg></button></div>
+    </div>
+  </section>
+</main>
+
+<!-- 02 搜索与结果 -->
+<main class="stage" data-screen="search" hidden>
+  <div class="page-head">
+    <div class="badge"><svg><use href="#cloud"/></svg></div>
+    <div><h1>曲库</h1><p>搜索歌曲并下载到本地，自动匹配歌词，翻唱后播放自动带歌词</p></div>
+    <div class="head-stats">
+      <span>已下载 6 首</span><i></i><span>本地占用 34.6 MB</span><i></i><span>翻唱过 2 首</span>
+      <button class="ghost"><svg><use href="#import"/></svg>导入本地文件</button>
+    </div>
+  </div>
+
+  <section class="panel search-card">
+    <div class="search-box">
+      <div class="search-field"><svg><use href="#search"/></svg><input value="雨停在你的名字里 Adeline Yeo" readonly/></div>
+      <button class="primary" data-toast="正在搜索..."><svg><use href="#search"/></svg>搜索下载</button>
+    </div>
+    <small>下载的歌曲保存在 inputs/raw/下载/，同名 .lrc 与音频放在一起</small>
+  </section>
+
+  <div class="subhead">
+    <button class="ghost" data-open="home">返回</button>
+    <div><h2>搜索歌曲</h2><p>关键词：雨停在你的名字里 Adeline Yeo · 共 4 首 · 来源：网易云音乐</p></div>
+    <button class="ghost" style="margin-left:auto" data-open="home">清空</button>
+  </div>
+  <div class="banner"><svg><use href="#info"/></svg>下载时自动匹配歌词并写入同名 .lrc；无匹配的会标记「无歌词」，下载后仍可手动搜索歌词或导入 LRC。</div>
+
+  <section class="panel table">
+    <div class="r-head"><span>歌曲 / 歌手</span><span>时长</span><span>歌词</span><span style="text-align:right">操作</span></div>
+    <div class="r-row">
+      <div class="song-cell"><div class="cover">雨</div><div><b>雨停在你的名字里</b><small>Adeline Yeo · 雨停在你的名字里</small></div></div>
+      <time>3:34</time><span class="tag green">已下载 · 含歌词</span>
+      <div class="acts"><button class="ghost" data-open="cover"><svg><use href="#bolt"/></svg>去翻唱</button></div>
+    </div>
+    <div class="r-row">
+      <div class="song-cell"><div class="cover">雨</div><div><b>雨停在你的名字里 <span class="tag gold" style="margin-left:4px">VIP</span></b><small>Adeline Yeo · 单曲</small></div></div>
+      <time>3:34</time><span style="color:#6d6179">—</span>
+      <div class="acts"><button class="primary" data-toast="已开始下载，可在下载任务里查看进度"><svg><use href="#cloud"/></svg>下载 320k</button></div>
+    </div>
+    <div class="r-row">
+      <div class="song-cell"><div class="cover">雨</div><div><b>雨中的记忆（翻唱版）</b><small>林小满 · 翻唱合集</small></div></div>
+      <time>3:12</time><span style="color:#6d6179">—</span>
+      <div class="acts"><button class="primary" data-toast="已开始下载，可在下载任务里查看进度"><svg><use href="#cloud"/></svg>下载 320k</button></div>
+    </div>
+    <div class="r-row">
+      <div class="song-cell"><div class="cover">雨</div><div><b>雨停的时候</b><small>陈拾月 · 雨停的时候</small></div></div>
+      <time>4:01</time><span style="color:#6d6179">—</span>
+      <div class="acts"><button class="primary" data-toast="已开始下载，可在下载任务里查看进度"><svg><use href="#cloud"/></svg>下载 320k</button></div>
+    </div>
+  </section>
+</main>
+
+<!-- 03 下载任务 -->
+<main class="stage" data-screen="tasks" hidden>
+  <div class="page-head">
+    <div class="badge"><svg><use href="#cloud"/></svg></div>
+    <div><h1>曲库</h1><p>搜索歌曲并下载到本地，自动匹配歌词，翻唱后播放自动带歌词</p></div>
+    <div class="head-stats">
+      <span>已下载 6 首</span><i></i><span>本地占用 34.6 MB</span><i></i><span>翻唱过 2 首</span>
+      <button class="ghost"><svg><use href="#import"/></svg>导入本地文件</button>
+    </div>
+  </div>
+
+  <section class="panel search-card">
+    <div class="search-box">
+      <div class="search-field"><svg><use href="#search"/></svg><span class="ph">搜索歌曲或歌手，回车在线搜索并下载</span></div>
+      <button class="primary" data-open="search"><svg><use href="#search"/></svg>搜索下载</button>
+    </div>
+    <small>下载的歌曲保存在 inputs/raw/下载/，同名 .lrc 与音频放在一起</small>
+  </section>
+
+  <div class="toolbar">
+    <div class="tabs">
+      <button data-open="home">已下载 6</button>
+      <button data-open="home">翻唱过 2</button>
+      <button class="active">下载任务 3 <b>进行中 1</b></button>
+    </div>
+    <div class="right"><button class="ghost" data-open="states" data-focus="empty">清理已完成</button><button class="ghost"><svg><use href="#refresh"/></svg>刷新</button></div>
+  </div>
+  <div style="font-size:11.5px;color:#8b7d99;margin-bottom:12px">1 个进行中 · 1 个已完成 · 最多同时下载 2 首</div>
+
+  <div class="task-list">
+    <div class="panel task">
+      <div class="cover">稻</div>
+      <div class="body">
+        <div class="top"><b>稻香</b><small>周杰伦</small><span class="tag plain">320k MP3</span><span class="tag blue">下载中</span></div>
+        <div class="bar"><i style="width:42%"></i></div>
+        <div class="meta"><span>正在下载音频...</span><span>1.8 MB / 4.3 MB</span></div>
+        <div class="row"><button class="ghost" data-toast="正在取消...">取消</button></div>
+      </div>
+    </div>
+    <div class="panel task">
+      <div class="cover">七</div>
+      <div class="body">
+        <div class="top"><b>七里香</b><small>周杰伦</small><span class="tag plain">320k MP3</span><span class="tag green">已完成</span></div>
+        <div class="meta"><span class="msg ok" style="color:#9ab8a8">下载完成，已匹配歌词</span><span class="tag green">含歌词</span></div>
+        <div class="row"><button class="primary" data-open="player"><svg><use href="#play"/></svg>播放</button><button class="ghost" data-open="cover"><svg><use href="#bolt"/></svg>翻唱</button><button class="ghost"><svg><use href="#folder"/></svg>定位文件</button><button class="ghost" data-toast="已移除任务">移除</button></div>
+      </div>
+    </div>
+    <div class="panel task">
+      <div class="cover">夜</div>
+      <div class="body">
+        <div class="top"><b>夜曲</b><small>周杰伦</small><span class="tag red">下载失败</span></div>
+        <div class="meta"><span class="msg">该歌曲暂不可下载（可能受版权限制）</span></div>
+        <div class="row"><button class="primary" data-toast="正在重试...">重试</button><button class="ghost" data-toast="已移除任务">移除</button></div>
+      </div>
+    </div>
+    <div class="panel task">
+      <div class="cover">雨</div>
+      <div class="body">
+        <div class="top"><b>雨停的时候</b><small>陈拾月</small><span class="tag plain">128k MP3</span><span class="tag gold">已完成 · 无歌词</span></div>
+        <div class="meta"><span>下载完成，未匹配到歌词</span></div>
+        <div class="row"><button class="primary" data-open="detail"><svg><use href="#play"/></svg>播放</button><button class="ghost" data-open="cover"><svg><use href="#bolt"/></svg>翻唱</button><button class="ghost" data-open="states" data-focus="nolyric"><svg><use href="#search"/></svg>搜索歌词</button><button class="ghost" data-toast="请选择本地 .lrc 文件"><svg><use href="#import"/></svg>导入 LRC</button></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- 04 歌曲详情 -->
+<main class="stage" data-screen="detail" hidden>
+  <div class="page-head">
+    <div class="badge"><svg><use href="#cloud"/></svg></div>
+    <div><h1>曲库</h1><p>搜索歌曲并下载到本地，自动匹配歌词，翻唱后播放自动带歌词</p></div>
+    <div class="head-stats">
+      <span>已下载 6 首</span><i></i><span>本地占用 34.6 MB</span><i></i><span>翻唱过 2 首</span>
+      <button class="ghost"><svg><use href="#import"/></svg>导入本地文件</button>
+    </div>
+  </div>
+  <section class="panel search-card">
+    <div class="search-box"><div class="search-field"><svg><use href="#search"/></svg><span class="ph">搜索歌曲或歌手，回车在线搜索并下载</span></div><button class="primary">搜索下载</button></div>
+    <small>下载的歌曲保存在 inputs/raw/下载/，同名 .lrc 与音频放在一起</small>
+  </section>
+  <section class="panel table">
+    <div class="thead"><span>歌曲 / 歌手</span><span>时长</span><span>歌词</span><span>大小</span><span>操作</span></div>
+    <div class="trow"><div class="song-cell"><div class="cover">雨</div><div><b>雨停在你的名字里</b><small>Adeline Yeo</small></div></div><time>3:34</time><span><span class="tag green">含歌词</span></span><span class="size">8.2 MB</span><div class="acts"></div></div>
+    <div class="trow"><div class="song-cell"><div class="cover">晴</div><div><b>晴天</b><small>周杰伦</small></div></div><time>4:29</time><span><span class="tag green">含歌词</span></span><span class="size">10.3 MB</span><div class="acts"></div></div>
+  </section>
+  <div class="dim"></div>
+  <div class="detail-wrap">
+    <section class="detail">
+      <header><button class="icon" data-open="home"><svg><use href="#chevron"/></svg></button><span>歌曲详情</span><button class="icon" data-open="home"><svg><use href="#close"/></svg></button></header>
+      <div class="content">
+        <div class="hero">
+          <div class="cover">雨</div>
+          <div><h3>雨停在你的名字里</h3><p>Adeline Yeo</p><div class="tags"><span class="tag green">含歌词</span><span class="tag plain">320k MP3</span></div></div>
+        </div>
+        <div class="actions">
+          <button class="primary" data-open="cover"><svg><use href="#bolt"/></svg>翻唱</button>
+          <button class="ghost" data-open="player"><svg><use href="#play"/></svg>播放原曲</button>
+          <button class="ghost"><svg><use href="#search"/></svg>替换歌词</button>
+          <button class="ghost" data-toast="请选择本地 .lrc 文件"><svg><use href="#import"/></svg>导入 LRC</button>
+          <button class="ghost" data-toast="已在文件夹中显示"><svg><use href="#folder"/></svg>在文件夹显示</button>
+          <button class="ghost" data-open="states" data-focus="delete" style="color:#e49aa8"><svg><use href="#trash"/></svg>删除</button>
+        </div>
+        <div class="kv">
+          <div><span>来源</span><span>网易云音乐</span></div>
+          <div><span>音质 / 大小</span><span>320k MP3 · 8.2 MB · 3:34</span></div>
+          <div><span>音频文件</span><span><code>…/inputs/raw/下载/雨停在你的名字里.mp3</code></span></div>
+          <div><span>歌词文件</span><span><code>…/inputs/raw/下载/雨停在你的名字里.lrc</code></span></div>
+          <div><span>翻唱记录</span><span>已翻唱 2 次</span></div>
+        </div>
+        <div class="lyric-box">
+          <h4>歌词预览</h4>
+          <div class="lines">
+            <div><time>0:00</time><span>雨落在窗台 像你轻声说的话</span></div>
+            <div><time>0:08</time><span>我把名字写进 潮湿的晚风里</span></div>
+            <div><time>0:16</time><span>雨停在你的名字里 不肯落下</span></div>
+            <div><time>0:24</time><span>思念一圈一圈 绕过整个夏天</span></div>
+            <div><time>0:32</time><span>如果这是一场雨 我愿一直等你</span></div>
+          </div>
+        </div>
+        <div class="banner green"><svg><use href="#check"/></svg>翻唱时会自动把这份歌词关联到成品，在播放器里播放成品即可同步显示歌词。</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- 05 一键翻唱 -->
+<main class="stage" data-screen="cover" hidden>
+  <div class="cover-page" style="margin:0 auto">
+    <div class="page-head">
+      <div class="badge"><svg><use href="#mic"/></svg></div>
+      <div><h1>翻唱直通车</h1><p>选声音、选歌、一键生成，其余交给流程</p></div>
+    </div>
+    <section class="card">
+      <div class="card-head"><svg><use href="#volume"/></svg>① 选择声音<small>点「详情」进入训练页调整该声音</small></div>
+      <div class="card-body voice-grid">
+        <div class="voice-card active"><b><svg><use href="#mic"/></svg>晚风<i>已选</i></b><small>更新于 2026/12/20</small></div>
+        <div class="voice-card"><b><svg><use href="#mic"/></svg>夏夜</b><small>更新于 2026/12/11</small></div>
+        <div class="voice-card"><b><svg><use href="#mic"/></svg>清泉</b><small>更新于 2026/11/28</small></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><svg><use href="#play"/></svg>② 选择歌曲</div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+        <div class="picked">
+          <div class="cover">雨</div>
+          <div><b>雨停在你的名字里</b><small>Adeline Yeo · 来自曲库 · 320k MP3</small></div>
+          <button class="ghost" data-toast="已更换歌曲">更换歌曲</button>
+        </div>
+        <div class="banner green" style="margin:0"><svg><use href="#check"/></svg>歌词已关联：雨停在你的名字里.lrc · 翻唱完成后自动关联到成品</div>
+        <div class="cover-actions">
+          <button class="ghost" style="flex:1;height:42px" data-open="home"><svg><use href="#cloud"/></svg>从曲库选歌</button>
+          <button class="ghost" style="height:42px" data-toast="生成配置">生成配置</button>
+        </div>
+      </div>
+    </section>
+    <button class="big-btn" data-open="result"><svg><use href="#bolt"/></svg>一键生成翻唱</button>
+  </div>
+</main>
+
+<!-- 06 翻唱结果 -->
+<main class="stage" data-screen="result" hidden>
+  <div class="cover-page" style="margin:0 auto">
+    <div class="page-head">
+      <div class="badge"><svg><use href="#mic"/></svg></div>
+      <div><h1>翻唱直通车</h1><p>选声音、选歌、一键生成，其余交给流程</p></div>
+    </div>
+    <section class="card">
+      <div class="card-head"><svg><use href="#play"/></svg>翻唱作品</div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+        <div class="audio-bar">
+          <div class="play"><svg><use href="#play"/></svg></div>
+          <div class="wave">
+            <i class="on" style="height:35%"></i><i class="on" style="height:70%"></i><i class="on" style="height:45%"></i><i class="on" style="height:90%"></i><i class="on" style="height:60%"></i><i class="on" style="height:100%"></i><i class="on" style="height:52%"></i><i class="on" style="height:78%"></i><i style="height:40%"></i><i style="height:66%"></i><i style="height:30%"></i><i style="height:58%"></i><i style="height:74%"></i><i style="height:44%"></i><i style="height:62%"></i><i style="height:28%"></i>
+          </div>
+          <time>1:12 / 3:34</time>
+        </div>
+        <div class="result-path">outputs/draft/merged_雨停在你的名字里_晚风_0a3f_key0_1532.mp3</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag green">交付件 · 8.4 MB</span><span class="tag blue">WAV 母带 · 34.6 MB</span></div>
+        <div class="banner green" style="margin:0"><svg><use href="#check"/></svg>歌词已自动关联到成品，播放时可同步显示</div>
+        <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="primary" data-open="player"><svg><use href="#play"/></svg>播放并查看歌词</button>
+          <button class="ghost"><svg><use href="#folder"/></svg>在文件夹显示</button>
+          <button class="ghost" data-toast="再生成一次">再生成一次</button>
+          <button class="ghost" data-open="cover">换一首歌</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- 07 播放器自动带歌词 -->
+<main class="player-stage" data-screen="player" hidden>
+  <div class="player-bg"><img src="assets/rain-cover.png" alt=""/></div>
+  <div class="player-grid">
+    <section style="text-align:center">
+      <div class="disc-wrap">
+        <div class="disc"></div>
+        <div class="disc-center"><img src="assets/rain-cover.png" alt="封面"/></div>
+        <span class="disc-hole"></span>
+      </div>
+      <div class="song-meta">
+        <h2>雨停在你的名字里</h2>
+        <p>翻唱 · 晚风</p>
+        <div class="sub"><span>MP3 · 320k</span><span>3:34</span><span style="color:#9ab8a8">歌词已自动关联</span></div>
+      </div>
+    </section>
+    <section class="lyrics-pane">
+      <div class="source"><svg><use href="#file"/></svg>歌词已自动关联 · 雨停在你的名字里.lrc</div>
+      <div class="lyric-lines">
+        <p>雨落在窗台 像你轻声说的话</p>
+        <p class="next">我把名字写进 潮湿的晚风里</p>
+        <p class="active">雨停在你的名字里 不肯落下</p>
+        <p>思念一圈一圈 绕过整个夏天</p>
+        <p>如果这是一场雨 我愿一直等你</p>
+      </div>
+    </section>
+  </div>
+  <footer class="player-bar">
+    <div class="bar-progress"><span>1:12</span><div><i></i><b></b></div><span>3:34</span></div>
+    <div class="bar-song"><div class="mini-disc"><img src="assets/rain-cover.png" alt=""/></div><div><b>雨停在你的名字里</b><span>翻唱 · 晚风</span></div></div>
+    <div class="transport"><button class="icon"><svg><use href="#shuffle"/></svg></button><button class="icon"><svg><use href="#prev"/></svg></button><button class="play"><svg><use href="#pause"/></svg></button><button class="icon"><svg><use href="#next"/></svg></button><button class="icon"><svg><use href="#repeat"/></svg></button></div>
+    <div class="bar-right"><span class="tag green">歌词已自动关联</span><span class="volume"><i></i></span><svg width="16" height="16"><use href="#volume"/></svg><button class="queue-button"><svg><use href="#list"/></svg>队列</button></div>
+  </footer>
+</main>
+
+<!-- 08 空态 / 异常 / 删除 -->
+<main class="stage" data-screen="states" hidden>
+  <div class="page-head">
+    <div class="badge"><svg><use href="#cloud"/></svg></div>
+    <div><h1>曲库 · 空态与异常</h1><p>空曲库、无搜索结果、无歌词、下载失败与删除确认</p></div>
+    <div class="head-stats"><button class="ghost" data-open="home">返回曲库</button></div>
+  </div>
+  <div class="states-grid">
+    <section class="state-card" data-state="empty">
+      <div class="label">01 曲库为空</div>
+      <div class="state-empty">
+        <div class="ring"><svg><use href="#cloud"/></svg></div>
+        <h3>曲库还是空的</h3>
+        <p>搜索歌曲并下载，或导入本地音频文件，下载时会自动匹配歌词</p>
+        <div style="display:flex;gap:8px;margin-top:6px"><button class="primary" data-toast="请选择本地音频文件"><svg><use href="#import"/></svg>导入本地文件</button><button class="ghost" data-toast="在上方输入歌名搜索">搜索歌曲</button></div>
+      </div>
+    </section>
+    <section class="state-card" data-state="nores">
+      <div class="label">02 搜索无结果</div>
+      <div class="state-empty">
+        <div class="ring"><svg><use href="#search"/></svg></div>
+        <h3>没有找到这首歌</h3>
+        <p>换个关键词试试，或把本地音频文件导入曲库</p>
+        <div style="display:flex;gap:8px;margin-top:6px"><button class="primary" data-toast="请选择本地音频文件"><svg><use href="#import"/></svg>导入本地文件</button></div>
+      </div>
+    </section>
+    <section class="state-card" data-state="nolyric">
+      <div class="label">03 已下载但无歌词</div>
+      <div class="state-empty" style="align-items:flex-start;text-align:left;gap:6px;padding:6px 4px">
+        <div style="display:flex;align-items:center;gap:10px"><div class="cover">夜</div><div><b style="font-size:13.5px">夜曲</b><small style="display:block;margin-top:2px;font-size:11px;color:#8f819c">周杰伦 · 128k MP3</small></div><span class="tag plain" style="margin-left:auto">无歌词</span></div>
+        <p style="margin:6px 0 2px">搜索歌词或导入 LRC 后可补全；没有歌词也能翻唱，成品播放时可在播放器里补充。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button class="primary" data-toast="打开歌词搜索"><svg><use href="#search"/></svg>搜索歌词</button><button class="ghost" data-toast="请选择本地 .lrc 文件"><svg><use href="#import"/></svg>导入 LRC</button><button class="ghost" data-open="cover"><svg><use href="#bolt"/></svg>仍要翻唱</button></div>
+      </div>
+    </section>
+    <section class="state-card" data-state="fail">
+      <div class="label">04 下载失败</div>
+      <div class="state-empty" style="align-items:flex-start;text-align:left;gap:6px;padding:6px 4px">
+        <div style="display:flex;align-items:center;gap:10px"><div class="cover">夜</div><div><b style="font-size:13.5px">夜曲</b><small style="display:block;margin-top:2px;font-size:11px;color:#8f819c">周杰伦</small></div><span class="tag red" style="margin-left:auto">下载失败</span></div>
+        <p style="color:#c7a1ad;margin:6px 0 2px">该歌曲暂不可下载（可能受版权限制）</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button class="primary" data-toast="正在重试...">重试</button><button class="ghost" data-toast="已移除任务">移除</button></div>
+      </div>
+    </section>
+    <section class="state-card" data-state="delete" style="grid-column:1/-1;min-height:250px">
+      <div class="label">05 删除确认</div>
+      <div class="state-confirm">
+        <div class="confirm">
+          <div class="warn"><svg><use href="#warn"/></svg></div>
+          <h3>删除歌曲</h3>
+          <p>确定删除「雨停在你的名字里」吗？音频会移入回收站（7 天后自动清理），期间可恢复。</p>
+          <label><input type="checkbox" checked/>同时删除同名 .lrc 歌词</label>
+          <footer><button class="ghost" data-open="home">取消</button><button class="danger-btn" data-toast="已删除，音频移入回收站">删除</button></footer>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<nav class="screen-nav" aria-label="设计稿画面">
+  <a href="?screen=home" data-screen-link="home" class="active">01 曲库主页</a>
+  <a href="?screen=search" data-screen-link="search">02 搜索与结果</a>
+  <a href="?screen=tasks" data-screen-link="tasks">03 下载任务</a>
+  <a href="?screen=detail" data-screen-link="detail">04 歌曲详情</a>
+  <a href="?screen=cover" data-screen-link="cover">05 一键翻唱</a>
+  <a href="?screen=result" data-screen-link="result">06 翻唱结果</a>
+  <a href="?screen=player" data-screen-link="player">07 播放自动带歌词</a>
+  <a href="?screen=states" data-screen-link="states">08 空态/异常/删除</a>
+</nav>
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

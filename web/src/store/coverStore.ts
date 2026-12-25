@@ -3,6 +3,7 @@ import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { invoke } from '@tauri-apps/api/core'
 import { coverApi } from '../api/cover'
 import type { CoverProgress, CoverRequest, CoverResponse } from '../api/cover'
+import { saveLyricLink } from '@/lib/lyricLinks'
 import { t } from '@/i18n/runtime'
 
 export type CoverStage = 'idle' | 'separate' | 'convert' | 'merge' | 'done'
@@ -134,6 +135,8 @@ export const useCoverStore = create<CoverState>((set, get) => ({
       // 期间可能被用户取消/重置，旧任务的返回不再回写状态
       if (get()._eventId !== eventId) return
       if (result.ok && result.mixed_path) {
+        // 翻唱成品与源歌曲不同名：把原曲歌词显式关联到成品，播放器会自动加载
+        if (result.lyric_path) saveLyricLink(result.mixed_path, result.lyric_path, 0)
         set({ result, stage: 'done', percent: 100, overallPercent: 100, detail: t('cover.done_detail') })
       } else {
         set({ error: result.message || t('shell.cover_failed') })

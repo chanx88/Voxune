@@ -1,9 +1,10 @@
-import { cover, infer, models, player, record, settings, shell, train, trainSteps } from './dict'
+import { cover, infer, models, player, record, settings, shell, songs, train, trainSteps } from './dict'
 
 const en = {
   'app.name': 'Voxune',
 
   'nav.cover': 'One-click Cover',
+  'nav.songs': 'Library',
   'nav.train': 'Training',
   'nav.uvr': 'Vocal Separation',
   'nav.infer': 'Voice Conversion',
@@ -394,6 +395,7 @@ const en = {
   ...settings.en,
   ...player.en,
   ...shell.en,
+  ...songs.en,
 }
 
 export default en

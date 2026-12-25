@@ -33,6 +33,8 @@ export interface CoverRequest {
   model_name: string
   song_path: string
   params: CoverParams
+  /** 随歌曲一起选中的歌词文件；成品生成后自动关联到成品 */
+  lyric_path?: string | null
 }
 
 export interface CoverResponse {
@@ -46,6 +48,8 @@ export interface CoverResponse {
   mixed_bytes?: number
   /** WAV 母带字节数；无母带时为 null */
   master_bytes?: number | null
+  /** 随翻唱一起关联的歌词文件；未提供时为 null */
+  lyric_path?: string | null
 }
 
 export interface CoverProgress {

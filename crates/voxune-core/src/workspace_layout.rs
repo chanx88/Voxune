@@ -40,6 +40,11 @@ impl WorkspaceLayout {
         self.root.join("inputs").join("raw")
     }
 
+    /// 曲库下载目录：在线搜索下载的歌曲与同名歌词落在这里。
+    pub fn downloads_dir(&self) -> PathBuf {
+        self.inputs_raw_dir().join("下载")
+    }
+
     /// 某个声音的训练源音频。
     pub fn inputs_training_dir(&self, voice: &str) -> PathBuf {
         self.root.join("inputs").join("training").join(voice)

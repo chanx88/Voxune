@@ -324,4 +324,4 @@ interface LyricLine {
 - `voxune-core` 数据目录测试：**4 passed，0 failed**；`cargo check` 通过，仅有项目原有警告。
 - 新路径下 `tsc -b`、Vite 生产构建通过；`git diff --check` 在启用 `core.whitespace=cr-at-eol` 后通过，保留 `audio.py` 原 CRLF 格式。
 - 已从 `Voxune-dev` 重新启动真实 Tauri 开发窗口并截图确认品牌、音色、作品列表与浅色主题；未做真实音频输出、麦克风直播、在线歌词服务、系统外观实时切换、透明歌词及完整退出重启的人工验收。
-- 所有改动仍未提交 Git；`.rename-backup/pre-voxune-tracked.patch` 保存了重命名前已跟踪代码改动的备份。
+- 已提交并推送：`188e8b6`（147 个文件）到 `chanx88/Voxune` 的 `main`，GitHub API 核对远端 SHA 一致；本地 `main` 跟踪 `origin/main`，`upstream` 保留 `Harrison-Yuan/Voxril`。`.rename-backup/` 仅保留在本机，未上传。

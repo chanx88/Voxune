@@ -12,7 +12,7 @@ export interface OutputItem {
   transpose: number
   created_at: number
   bytes: number
-  /** WAV 时长（秒）；不可解析时为 null */
+  /** 音频时长（秒）；WAV 直接读头，其他格式经 ffmpeg 探测，失败为 null */
   duration_secs: number | null
   starred: boolean
   /** 已定稿：位于 outputs/final，不参与清理 */

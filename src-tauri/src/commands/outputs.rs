@@ -3,6 +3,9 @@
 //! 设计依据：docs/ARTIFACT_LIFECYCLE_AND_WORKSPACE_LAYOUT.md §6.3。
 //! 登记发生在每次转换/混音成功后；列表以数据库为准，并与磁盘做一次对账：
 //! 已删除的文件剔除索引，未登记的既有文件补登记（兼容改造前的历史成品）。
+//!
+//! 翻唱成品默认登记 MP3 交付件（`.mp3`），WAV 母带另行保存在 `outputs/masters/`，
+//! 不登记为作品；定稿必须保留源文件扩展名，不能把 MP3 硬写成 `.wav`。
 
 use crate::commands::infer::unique_output_path;
 use crate::database::OutputRecord;
@@ -25,7 +28,8 @@ pub struct OutputItem {
     pub transpose: i32,
     pub created_at: i64,
     pub bytes: i64,
-    /// WAV 时长（秒）；头部不可解析时为 null
+    /// 音频时长（秒）：WAV 直接读文件头，其他格式（如 MP3）由 ffmpeg 探测；
+    /// 无法解析时为 null
     pub duration_secs: Option<f64>,
     pub starred: bool,
     /// 已定稿：位于 `outputs/final`，不参与清理
@@ -55,6 +59,7 @@ pub async fn list_outputs(state: State<'_, AppState>) -> Result<Vec<OutputItem>,
         .await
         .map_err(|e| format!("读取成品索引失败：{}", e))?;
 
+    let ffmpeg = voxune_media::Ffmpeg::locate(Some(&state.project_root));
     let mut items = Vec::with_capacity(records.len());
     for record in records {
         let path = PathBuf::from(&record.path);
@@ -75,7 +80,11 @@ pub async fn list_outputs(state: State<'_, AppState>) -> Result<Vec<OutputItem>,
             transpose: record.transpose,
             created_at: record.created_at,
             bytes: record.bytes,
-            duration_secs: wav_duration_secs(&path),
+            duration_secs: audio_duration_secs(&path, |p| {
+                voxune_media::probe::probe(&ffmpeg, p)
+                    .ok()
+                    .and_then(|info| info.duration_secs)
+            }),
             starred: record.starred,
             finalized: record.finalized,
             params_json: record.params_json,
@@ -111,17 +120,16 @@ pub async fn finalize_output(
         WorkspaceLayout::new(&*workspace_root)
     };
     let final_dir = layout.final_output_dir();
-    let stem = src
-        .file_stem()
-        .and_then(|s| s.to_str())
+    let dst = finalize_destination(&src, &final_dir)
         .ok_or_else(|| format!("成品文件名不合法：{}", record.path))?;
-    let dst = unique_output_path(&final_dir, stem, "wav");
 
     move_file(&src, &dst)?;
-    // 与成品同名的直播相位缓存一并迁移，保持成对
-    let sidecar = src.with_extension("stft.npy");
-    if sidecar.is_file() {
-        let _ = move_file(&sidecar, &dst.with_extension("stft.npy"));
+    // 只有 WAV 成品带同名直播相位缓存；MP3 交付件没有这个 sidecar
+    if should_move_wav_sidecar(source_extension(&src)) {
+        let sidecar = src.with_extension("stft.npy");
+        if sidecar.is_file() {
+            let _ = move_file(&sidecar, &dst.with_extension("stft.npy"));
+        }
     }
 
     let new_path = dst.to_string_lossy().to_string();
@@ -171,7 +179,10 @@ pub async fn set_output_starred(
 /// 扫描输出目录，把尚未登记的历史成品补入索引。
 async fn import_unregistered(layout: &WorkspaceLayout, state: &State<'_, AppState>) {
     // 目录不携带类型：`outputs/draft` 同时存放转换人声与混音成品，一律按文件名识别
-    let dirs = [(layout.draft_dir(), false), (layout.final_output_dir(), true)];
+    let dirs = [
+        (layout.draft_dir(), false),
+        (layout.final_output_dir(), true),
+    ];
 
     let existing: std::collections::HashSet<String> = state
         .db
@@ -187,7 +198,15 @@ async fn import_unregistered(layout: &WorkspaceLayout, state: &State<'_, AppStat
         };
         for entry in entries.flatten() {
             let path = entry.path();
-            if !path.is_file() || path.extension().and_then(|e| e.to_str()) != Some("wav") {
+            // 历史成品是 WAV，新一键翻唱交付件是 MP3。两者都要能补登记，否则
+            // 数据库丢记录或上次登记失败时，交付件就不会像旧 WAV 那样出现在成品库。
+            // 母带存在 outputs/masters/，不在扫描目录里，不会被重复登记。
+            let importable = path.is_file()
+                && matches!(
+                    path.extension().and_then(|e| e.to_str()),
+                    Some("wav") | Some("mp3")
+                );
+            if !importable {
                 continue;
             }
             let key = path.to_string_lossy().to_string();
@@ -281,6 +300,33 @@ fn parse_output_name(path: &Path) -> Option<ParsedName> {
     })
 }
 
+/// 定稿保留源文件扩展名；没有扩展名时按历史产物回退为 `wav`。
+fn source_extension(path: &Path) -> &str {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .filter(|e| !e.is_empty())
+        .unwrap_or("wav")
+}
+
+/// 定稿目标路径：保留扩展名，重名时由 `unique_output_path` 追加 `-2`、`-3`……
+fn finalize_destination(src: &Path, final_dir: &Path) -> Option<PathBuf> {
+    let stem = src.file_stem().and_then(|s| s.to_str())?;
+    Some(unique_output_path(final_dir, stem, source_extension(src)))
+}
+
+/// 只有 WAV 成品才有同名的 `.stft.npy` 直播相位缓存；MP3 等交付件不处理。
+fn should_move_wav_sidecar(ext: &str) -> bool {
+    ext.eq_ignore_ascii_case("wav")
+}
+
+/// 读取音频时长：WAV 走头部快路径；其他格式（如 MP3）交给 `probe` 回调。
+fn audio_duration_secs<F>(path: &Path, probe: F) -> Option<f64>
+where
+    F: FnOnce(&Path) -> Option<f64>,
+{
+    wav_duration_secs(path).or_else(|| probe(path))
+}
+
 /// 读取 WAV 头部计算时长：`data` 块字节数 / `byte_rate`。失败返回 None。
 fn wav_duration_secs(path: &Path) -> Option<f64> {
     use std::io::{Read, Seek, SeekFrom};
@@ -353,7 +399,8 @@ mod tests {
 
     #[test]
     fn parse_converted_name_extracts_metadata() {
-        let parsed = parse_output_name(Path::new("枪火_harrison_261122-0156_key-3_0930.wav")).unwrap();
+        let parsed =
+            parse_output_name(Path::new("枪火_harrison_261122-0156_key-3_0930.wav")).unwrap();
         assert_eq!(parsed.kind, "converted");
         assert_eq!(parsed.song, "枪火");
         assert_eq!(parsed.voice, "harrison");
@@ -363,7 +410,8 @@ mod tests {
 
     #[test]
     fn parse_mixed_name_and_strip_collision_suffix() {
-        let parsed = parse_output_name(Path::new("枪火_harrison_261122-0156_key-3_mix0955-2.wav")).unwrap();
+        let parsed =
+            parse_output_name(Path::new("枪火_harrison_261122-0156_key-3_mix0955-2.wav")).unwrap();
         assert_eq!(parsed.kind, "mixed");
         assert_eq!(parsed.song, "枪火");
         assert_eq!(parsed.run_id.as_deref(), Some("261122-0156"));
@@ -373,7 +421,8 @@ mod tests {
     #[test]
     fn parse_merged_prefixed_name_is_mixed() {
         let parsed =
-            parse_output_name(Path::new("merged_枪火_harrison_261122-0156_key-3_0955.wav")).unwrap();
+            parse_output_name(Path::new("merged_枪火_harrison_261122-0156_key-3_0955.wav"))
+                .unwrap();
         assert_eq!(parsed.kind, "mixed");
         assert_eq!(parsed.song, "枪火");
         assert_eq!(parsed.voice, "harrison");
@@ -392,5 +441,109 @@ mod tests {
         assert_eq!(parsed.song, "legacy_vocal");
         assert!(parsed.voice.is_empty());
         assert!(parsed.run_id.is_none());
+    }
+
+    fn temp_case_dir(name: &str) -> PathBuf {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static CASE_ID: AtomicU64 = AtomicU64::new(0);
+        let dir = std::env::temp_dir().join(format!(
+            "voxune-outputs-{}-{}-{}",
+            name,
+            std::process::id(),
+            CASE_ID.fetch_add(1, Ordering::Relaxed)
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    /// 写一个最小可解析 WAV：固定 44 字节头 + 指定大小的静音 data 块。
+    fn write_fake_wav(path: &Path, byte_rate: u32, data_bytes: u32) {
+        let mut bytes = Vec::with_capacity(44 + data_bytes as usize);
+        bytes.extend_from_slice(b"RIFF");
+        bytes.extend_from_slice(&(36 + data_bytes).to_le_bytes());
+        bytes.extend_from_slice(b"WAVE");
+        bytes.extend_from_slice(b"fmt ");
+        bytes.extend_from_slice(&16u32.to_le_bytes());
+        bytes.extend_from_slice(&1u16.to_le_bytes());
+        bytes.extend_from_slice(&2u16.to_le_bytes());
+        bytes.extend_from_slice(&44100u32.to_le_bytes());
+        bytes.extend_from_slice(&byte_rate.to_le_bytes());
+        bytes.extend_from_slice(&4u16.to_le_bytes());
+        bytes.extend_from_slice(&16u16.to_le_bytes());
+        bytes.extend_from_slice(b"data");
+        bytes.extend_from_slice(&data_bytes.to_le_bytes());
+        bytes.resize(bytes.len() + data_bytes as usize, 0);
+        std::fs::write(path, bytes).unwrap();
+    }
+
+    #[test]
+    fn finalize_destination_keeps_non_wav_extension() {
+        let dir = temp_case_dir("finalize-ext");
+        let src = Path::new("merged_枪火_harrison_261122-0156_key0_0955.mp3");
+
+        let dst = finalize_destination(src, &dir).unwrap();
+        assert_eq!(
+            dst.file_name().unwrap().to_str().unwrap(),
+            "merged_枪火_harrison_261122-0156_key0_0955.mp3"
+        );
+        assert_eq!(dst.parent(), Some(dir.as_path()));
+
+        // 重名时追加序号，扩展名仍保持 .mp3
+        std::fs::write(&dst, b"existing").unwrap();
+        let dup = finalize_destination(src, &dir).unwrap();
+        assert_eq!(
+            dup.file_name().unwrap().to_str().unwrap(),
+            "merged_枪火_harrison_261122-0156_key0_0955-2.mp3"
+        );
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn finalize_preserves_extensions_and_only_wav_moves_sidecar() {
+        assert_eq!(source_extension(Path::new("a.wav")), "wav");
+        assert_eq!(source_extension(Path::new("a.mp3")), "mp3");
+        assert_eq!(source_extension(Path::new("a.WAV")), "WAV");
+        assert_eq!(source_extension(Path::new("no-extension")), "wav");
+
+        assert!(should_move_wav_sidecar("wav"));
+        assert!(should_move_wav_sidecar("WAV"));
+        assert!(!should_move_wav_sidecar("mp3"));
+        assert!(!should_move_wav_sidecar("flac"));
+    }
+
+    #[test]
+    fn duration_reads_wav_header_without_probing() {
+        let dir = temp_case_dir("wav-duration");
+        let wav = dir.join("merged_demo.wav");
+        // byte_rate=4、data=12 → 3.0 s；不需要真实的大音频文件
+        write_fake_wav(&wav, 4, 12);
+
+        let probed = std::cell::Cell::new(false);
+        let secs = audio_duration_secs(&wav, |_| {
+            probed.set(true);
+            Some(99.0)
+        });
+        assert_eq!(secs, Some(3.0));
+        assert!(!probed.get(), "WAV 应走头部快路径，不应触发 ffmpeg 探测");
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn duration_falls_back_to_probe_for_non_wav() {
+        let dir = temp_case_dir("mp3-duration");
+        let mp3 = dir.join("merged_demo.mp3");
+        // 非 RIFF/WAVE 内容：WAV 快路径失败后必须交给 probe
+        std::fs::write(&mp3, b"ID3\x04\x00\x00\x00\x00\x00\x00").unwrap();
+
+        let secs = audio_duration_secs(&mp3, |p| {
+            assert_eq!(p, mp3.as_path());
+            Some(42.5)
+        });
+        assert_eq!(secs, Some(42.5));
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

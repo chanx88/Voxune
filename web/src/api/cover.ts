@@ -16,8 +16,10 @@ export interface CoverParams {
   rms_mix_rate: number
   /** 辅音/静音保护；>=0.5 等同于关闭 */
   protect: number
-  /** 混音时人声增益（dB） */
+  /** 混音时人声微调（dB）；后端先自动匹配原唱响度，再叠加此微调 */
   vocal_gain: number
+  /** 参数版本：1 起 vocal_gain 表示「自动匹配原唱后的微调」；旧配置迁移用 */
+  gain_version: number
 }
 
 export interface CoverVoice {
@@ -36,8 +38,14 @@ export interface CoverRequest {
 export interface CoverResponse {
   ok: boolean
   message: string
-  /** 最终翻唱作品（人声 + 伴奏） */
+  /** 最终交付件（默认 MP3 320k；人声 + 伴奏），用于播放与在文件夹中显示 */
   mixed_path: string
+  /** WAV 母带路径；未保留母带时省略或为 null */
+  master_path?: string | null
+  /** 交付件字节数 */
+  mixed_bytes?: number
+  /** WAV 母带字节数；无母带时为 null */
+  master_bytes?: number | null
 }
 
 export interface CoverProgress {
@@ -57,8 +65,9 @@ export const DEFAULT_COVER_PARAMS: CoverParams = {
   resample_sr: 0,
   rms_mix_rate: 1.0,
   protect: 0.33,
-  // 0 dB = 还原分离时原曲的人声/伴奏比例；混音链尾已带限幅，往上加不会破音
+  // 后端先自动匹配原唱响度，这里只做微调；0 = 不额外增减，混音链尾已带限幅
   vocal_gain: 0,
+  gain_version: 1,
 }
 
 export type CoverPresetKey = 'fast' | 'standard' | 'detail'

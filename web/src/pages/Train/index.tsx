@@ -84,6 +84,15 @@ export default function TrainV2Page() {
 
   const logUnlistenRef = useRef<UnlistenFn | null>(null)
   const progressUnlistenRef = useRef<UnlistenFn | null>(null)
+  /**
+   * 训练运行代次：每次重新开训/停止/卸载都会自增。旧的进度流、日志流以及
+   * 异步查询（manifest/状态恢复）返回时如果代次对不上就丢弃，避免上一轮
+   * 残留的 error/done 回调覆盖新一轮的运行状态（底部提示一直停在“完成/出错”）。
+   */
+  const trainRunRef = useRef(0)
+  const logEventIdRef = useRef('')
+  const progressEventIdRef = useRef('')
+  const streamSeqRef = useRef(0)
   /** 已自动绑定过最近批次的声音名，避免刷新列表时把用户手动选的旧批次顶掉。 */
   const autoBoundVoiceRef = useRef('')
 
@@ -143,6 +152,13 @@ export default function TrainV2Page() {
       totalEpoch: manifest.params?.epochs ?? config.totalEpoch,
     })
     trainStore.setRunning(experimentKey, [preprocess, f0, audio, train, index].includes('running'))
+    // 步骤日志底部的完成/失败提示由 steps[1] 驱动，恢复清单时一并同步，
+    // 避免清单显示已完成而日志底部仍停留在旧状态（或反之）。
+    if (train === 'done') {
+      trainStore.updateStep(experimentKey, 1, { status: 'finish' })
+    } else if (train === 'error') {
+      trainStore.updateStep(experimentKey, 1, { status: 'error' })
+    }
   }
 
   useEffect(() => {
@@ -223,10 +239,11 @@ export default function TrainV2Page() {
   useEffect(() => {
     if (!isLoaded || !isInitialized || !experimentKey) return
     let cancelled = false
+    const token = trainRunRef.current
 
     const loadManifest = async () => {
       const manifest = await trainApi.getRunManifest(workExpDir)
-      if (cancelled) return
+      if (cancelled || token !== trainRunRef.current) return
       if (!manifest) {
         // 尚未建批或仍是导入音色目录：保留工作流中已有的进度，不做覆盖
         setUsage(null)
@@ -235,7 +252,7 @@ export default function TrainV2Page() {
       applyManifest(manifest)
 
       const runUsage = runExpDir ? await trainApi.getRunUsage(workExpDir) : null
-      if (cancelled) return
+      if (cancelled || token !== trainRunRef.current) return
       setUsage(runUsage)
 
       // 页面重进或应用重启后，仍在运行的阶段需要重新接上日志流与进度流
@@ -249,7 +266,7 @@ export default function TrainV2Page() {
         // 进程被杀时收尾没跑成，清单里没有轮次；从定点/进度文件补读，
         // 否则中断的进度在界面上彻底消失，续训也无从判断
         const status = await trainApi.getTrainStatus(workExpDir)
-        if (!cancelled && status.currentEpoch > 0) {
+        if (!cancelled && token === trainRunRef.current && status.currentEpoch > 0) {
           trainStore.setWorkflowStatus(experimentKey, {
             trainEpoch: status.currentEpoch,
             totalEpoch: status.totalEpoch || config.totalEpoch,
@@ -260,7 +277,7 @@ export default function TrainV2Page() {
 
     loadManifest().catch((error) => {
       console.error('Failed to load run manifest:', error)
-      if (!cancelled) trainStore.setRunning(experimentKey, false)
+      if (!cancelled && token === trainRunRef.current) trainStore.setRunning(experimentKey, false)
     })
 
     return () => {
@@ -270,23 +287,25 @@ export default function TrainV2Page() {
 
   const checkTrainStatus = async (reconnectPreprocess = false, reconnectFeatures = false) => {
     if (!experimentKey || !expPath) return
+    const token = trainRunRef.current
 
     if (reconnectPreprocess) {
       trainStore.setCurrentStep(experimentKey, 0)
       trainStore.setRunning(experimentKey, true)
-      await openLogStream(0, `${expPath}/preprocess.log`)
+      await openLogStream(0, `${expPath}/preprocess.log`, '', token, false)
       return
     }
 
     if (reconnectFeatures) {
       trainStore.setCurrentStep(experimentKey, 0)
       trainStore.setRunning(experimentKey, true)
-      await openLogStream(0, `${expPath}/extract_f0_feature.log`)
+      await openLogStream(0, `${expPath}/extract_f0_feature.log`, '', token, false)
       return
     }
 
     try {
       const status = await trainApi.getTrainStatus(workExpDir)
+      if (token !== trainRunRef.current) return
 
       if (status.currentEpoch > 0 || status.totalEpoch > 0) {
         trainStore.setTrainProgress(experimentKey, {
@@ -306,11 +325,17 @@ export default function TrainV2Page() {
           return
         }
 
+        const restoredStatus = status.isRunning ? 'running' : status.currentEpoch >= status.totalEpoch ? 'done' : 'pending'
         persistWorkflow({
-          train: status.isRunning ? 'running' : status.currentEpoch >= status.totalEpoch ? 'done' : 'pending',
+          train: restoredStatus,
           trainEpoch: status.currentEpoch,
           totalEpoch: status.totalEpoch,
         })
+
+        if (!status.isRunning) {
+          trainStore.setRunning(experimentKey, false)
+          if (restoredStatus === 'done') trainStore.updateStep(experimentKey, 1, { status: 'finish' })
+        }
       }
 
       if (status.isRunning) {
@@ -319,11 +344,14 @@ export default function TrainV2Page() {
 
         const logPath = `${expPath}/train.log`
         const existingLog = status.logTail || (await trainApi.readLocalText(logPath))
+        if (token !== trainRunRef.current) return
         if (existingLog) {
           trainStore.updateStep(experimentKey, 1, { log: existingLog.split('\n').slice(-80).join('\n'), status: 'process' })
+        } else {
+          trainStore.updateStep(experimentKey, 1, { status: 'process' })
         }
-        await openLogStream(1, logPath, existingLog)
-        await openProgressStream(experimentKey, workExpDir, status.totalEpoch)
+        await openLogStream(1, logPath, existingLog, token, true)
+        await openProgressStream(experimentKey, workExpDir, status.totalEpoch, token)
       }
     } catch (error) {
       console.error('Failed to check train status:', error)
@@ -340,15 +368,27 @@ export default function TrainV2Page() {
 
   useEffect(() => {
     if (workflowStatus.train === 'running' && trainProgressStreamStatus === 'idle' && logStreamStatus === 'idle' && expPath) {
-      openLogStream(1, `${expPath}/train.log`)
-      openProgressStream(experimentKey, workExpDir, config.totalEpoch)
+      const token = trainRunRef.current
+      openLogStream(1, `${expPath}/train.log`, '', token, true)
+      openProgressStream(experimentKey, workExpDir, config.totalEpoch, token)
     }
   }, [workflowStatus.train, expPath, workExpDir, trainProgressStreamStatus, logStreamStatus])
 
-  useEffect(() => () => closeAllStreams(), [])
+  useEffect(
+    () => () => {
+      // 卸载时让所有挂起的异步回调和旧流失效
+      trainRunRef.current += 1
+      closeAllStreams()
+    },
+    []
+  )
 
   const persistWorkflow = async (patch: Partial<typeof workflowStatus>) => {
-    const next = { ...workflowStatus, ...patch }
+    // 以 store 里的实时状态为基准，而不是渲染闭包快照：
+    // 清空/重训后闭包里的 train/index 可能仍是上一轮的 done/error，
+    // 用它合并会把“训练完成/全部完成”重新写回去，底部提示就再也清不掉。
+    const live = trainStore.getWorkflowStatus(experimentKey, config.totalEpoch)
+    const next = { ...live, ...patch }
     if (next.trainEpoch > 0) {
       // 训练有进度说明这些步骤确实完成过；但已被回收或指纹失效的状态不能被覆盖
       const settle = (stage: WorkflowStage): WorkflowStage => (stage === 'pending' ? 'done' : stage)
@@ -373,26 +413,42 @@ export default function TrainV2Page() {
       progressUnlistenRef.current()
       progressUnlistenRef.current = null
     }
+    // 清空事件 ID：已经进入 webview 队列的旧事件即使回调被触发，也会因 ID 不匹配被丢弃
+    logEventIdRef.current = ''
+    progressEventIdRef.current = ''
     setLogStreamStatus('idle')
     setTrainProgressStreamStatus('idle')
   }
 
-  const openLogStream = async (stepIdx: number, logPath: string, initialLog = '') => {
+  const openLogStream = async (
+    stepIdx: number,
+    logPath: string,
+    initialLog = '',
+    token = trainRunRef.current,
+    isTrainLog = false
+  ) => {
     if (logUnlistenRef.current) {
       logUnlistenRef.current()
+      logUnlistenRef.current = null
     }
+    if (token !== trainRunRef.current) return
 
     setLogStreamStatus('connecting')
-    const eventId = `log-stream-${experimentKey}-${Date.now()}`
+    const eventId = `log-stream-${experimentKey}-${++streamSeqRef.current}-${Date.now()}`
+    logEventIdRef.current = eventId
     let logBuffer = initialLog
+    const active = () => token === trainRunRef.current && logEventIdRef.current === eventId
 
     try {
       const unlisten = await listen(eventId, (event: any) => {
+        if (!active()) return
         const payload = event.payload
 
         if (payload.type === 'error') {
           setLogStreamStatus('idle')
           updateStep(stepIdx, { status: 'error', log: t('train.log_read_failed', { detail: payload.message }) })
+          // 训练日志流出错时同步 workflow，否则进度卡片仍显示运行中
+          if (isTrainLog && stepIdx === 1) void persistWorkflow({ train: 'error' })
           trainStore.setRunning(experimentKey, false)
           return
         }
@@ -418,13 +474,20 @@ export default function TrainV2Page() {
         }
       })
 
+      if (!active()) {
+        unlisten()
+        return
+      }
       logUnlistenRef.current = unlisten
 
       await trainApi.startLogStream(logPath, eventId)
+      if (!active()) return
     } catch (error) {
+      if (!active()) return
       console.error('Failed to start log stream:', error)
       setLogStreamStatus('idle')
       updateStep(stepIdx, { status: 'error', log: t('train.log_stream_start_failed', { detail: String(error) }) })
+      if (isTrainLog && stepIdx === 1) void persistWorkflow({ train: 'error' })
       trainStore.setRunning(experimentKey, false)
     }
   }
@@ -432,13 +495,17 @@ export default function TrainV2Page() {
   /**
    * 订阅训练进度事件。storeKey 为前端状态键（声音名），workDir 为后端工作位（含批次号）。
    */
-  const openProgressStream = async (storeKey: string, workDir: string, totalEpoch: number) => {
+  const openProgressStream = async (storeKey: string, workDir: string, totalEpoch: number, token = trainRunRef.current) => {
     if (progressUnlistenRef.current) {
       progressUnlistenRef.current()
+      progressUnlistenRef.current = null
     }
+    if (token !== trainRunRef.current) return
 
     setTrainProgressStreamStatus('connecting')
-    const eventId = `progress-stream-${storeKey}-${Date.now()}`
+    const eventId = `progress-stream-${storeKey}-${++streamSeqRef.current}-${Date.now()}`
+    progressEventIdRef.current = eventId
+    const active = () => token === trainRunRef.current && progressEventIdRef.current === eventId
 
     try {
       /**
@@ -449,6 +516,7 @@ export default function TrainV2Page() {
        */
       let doneHandled = false
       const unlisten = await listen(eventId, (event: any) => {
+        if (!active()) return
         const payload = event.payload
 
         if (payload.type === 'progress') {
@@ -467,7 +535,8 @@ export default function TrainV2Page() {
           })
 
           if (status === 'running') {
-            persistWorkflow({ train: 'running', trainEpoch: epoch, totalEpoch })
+            const currentEpoch = trainStore.getWorkflowStatus(storeKey, totalEpoch).trainEpoch
+            persistWorkflow({ train: 'running', trainEpoch: Math.max(epoch, currentEpoch), totalEpoch })
             const recordId = trainStore.getCurrentRecordId(storeKey)
             if (recordId) updateRecord(recordId, { completedEpoch: epoch })
           }
@@ -475,7 +544,7 @@ export default function TrainV2Page() {
           if (status === 'done' && !doneHandled) {
             doneHandled = true
             closeAllStreams()
-            onTrainDone(epoch, totalEpoch)
+            void onTrainDone(epoch, totalEpoch, token)
           }
         }
 
@@ -483,32 +552,48 @@ export default function TrainV2Page() {
           message.error(t('train.train_abnormal', { detail: payload.message }))
           updateStep(1, { status: 'error', log: t('train.train_abnormal_exit', { detail: payload.message }) })
           trainStore.setRunning(storeKey, false)
-          persistWorkflow({ train: 'error' })
+          void persistWorkflow({ train: 'error' })
+          // 让本轮其余挂起回调（日志流、自动建索引等）失效
+          trainRunRef.current += 1
           closeAllStreams()
         }
       })
 
+      if (!active()) {
+        unlisten()
+        return
+      }
       progressUnlistenRef.current = unlisten
 
       await trainApi.startTrainProgressStream(workDir, totalEpoch, eventId)
     } catch (error) {
+      if (!active()) return
       console.error('Failed to start progress stream:', error)
       setTrainProgressStreamStatus('idle')
     }
   }
 
-  const onTrainDone = async (epoch: number, totalEpoch: number) => {
-    persistWorkflow({ train: 'done', trainEpoch: Math.max(epoch, totalEpoch), totalEpoch })
+  const onTrainDone = async (epoch: number, totalEpoch: number, token = trainRunRef.current) => {
+    if (token !== trainRunRef.current) return
+    // 同步步骤日志底部提示为“成功”，而不是停留在上一轮的进行中/失败
+    trainStore.updateStep(experimentKey, 1, { status: 'finish' })
+    trainStore.setRunning(experimentKey, false)
+    await persistWorkflow({ train: 'done', trainEpoch: Math.max(epoch, totalEpoch), totalEpoch })
+    if (token !== trainRunRef.current) return
     message.success({ content: t('train.train_done_auto_index'), duration: 5 })
     if ('Notification' in window && Notification.permission === 'granted') {
       new Notification(t('train.notif_train_done_title'), { body: t('train.notif_train_done_body') })
     }
     await new Promise((r) => setTimeout(r, 1000))
-    await runTrainIndex(true)
+    // 等待期间如果用户已经重新开始训练，旧的自动建索引必须中止，
+    // 否则会把新一轮的 running 状态改成 done/error。
+    if (token !== trainRunRef.current) return
+    await runTrainIndex(true, token)
   }
 
   const handleConfigChange = async (patch: Partial<typeof config>) => {
     if (patch.expDir && patch.expDir !== config.expDir) {
+      trainRunRef.current += 1
       closeAllStreams()
       trainStore.setRunning(experimentKey, false)
       autoBoundVoiceRef.current = ''
@@ -773,7 +858,7 @@ export default function TrainV2Page() {
     }
   }
 
-  const runTrainIndex = async (skipGuard = false) => {
+  const runTrainIndex = async (skipGuard = false, token = trainRunRef.current) => {
     // 状态读 store 而不是渲染快照：同一轮里被连触发两次时快照还是旧值，挡不住重复构建
     const liveIndex = trainStore.getWorkflowStatus(experimentKey, 0).index
     if (liveIndex === 'running') {
@@ -788,11 +873,15 @@ export default function TrainV2Page() {
       message.warning(t('train.batch_not_ready_train'))
       return
     }
+    const active = () => token === trainRunRef.current
+    if (!active()) return
     trainStore.setRunning(experimentKey, true)
-    persistWorkflow({ index: 'running' })
+    void persistWorkflow({ index: 'running' })
     try {
       const result = await trainApi.trainIndex(workExpDir)
-      persistWorkflow({ index: result.ok ? 'done' : 'error' })
+      // 训练自动建索引期间用户重新开训/停止时，旧索引结果不能盖掉新一轮状态
+      if (!active()) return
+      void persistWorkflow({ index: result.ok ? 'done' : 'error' })
       if (result.ok) {
         message.success({ content: t('train.all_done'), duration: 8 })
         if ('Notification' in window && Notification.permission === 'granted') {
@@ -812,10 +901,11 @@ export default function TrainV2Page() {
         message.error({ content: t('train.index_failed', { detail: result.message.slice(0, 100) }), duration: 10 })
       }
     } catch (err) {
-      persistWorkflow({ index: 'error' })
+      if (!active()) return
+      void persistWorkflow({ index: 'error' })
       message.error({ content: t('train.index_failed', { detail: String(err).slice(0, 100) }), duration: 10 })
     } finally {
-      trainStore.setRunning(experimentKey, false)
+      if (active()) trainStore.setRunning(experimentKey, false)
     }
   }
 
@@ -838,6 +928,12 @@ export default function TrainV2Page() {
     const canResume = gMatches.length > 0 && dMatches.length > 0
     const isComplete = canResume && workflowStatus.trainEpoch >= config.totalEpoch
     const isContinue = canResume && workflowStatus.trainEpoch > 0 && workflowStatus.trainEpoch < config.totalEpoch
+    // 从这一刻起开启新的训练代次：上一轮还挂着的进度流/日志流/自动建索引全部失效，
+    // 否则它们晚到的 done/error 回调会把刚启动的新一轮又标成“完成/出错”。
+    trainRunRef.current += 1
+    const token = trainRunRef.current
+    const stillCurrent = () => token === trainRunRef.current
+    closeAllStreams()
 
     if (isComplete) {
       // 「重新训练」要真正从头来：只清索引的话脚本会自动 resume，
@@ -847,6 +943,7 @@ export default function TrainV2Page() {
         trainApi.removeIndexArtifacts(workExpDir),
         trainApi.removeCheckpointArtifacts(workExpDir),
       ])
+      if (!stillCurrent()) return
       if (!cleanedIndex.ok || !cleanedCkpt.ok) {
         const detail = !cleanedIndex.ok ? cleanedIndex.message : cleanedCkpt.message
         message.error({ content: t('train.clean_index_failed', { detail }), duration: 8 })
@@ -857,6 +954,7 @@ export default function TrainV2Page() {
     } else if (!isContinue) {
       // 全新训练：清掉可能残留的旧索引，避免与新索引共存
       const cleaned = await trainApi.removeIndexArtifacts(workExpDir)
+      if (!stillCurrent()) return
       if (!cleaned.ok) {
         message.error({ content: t('train.clean_index_failed', { detail: cleaned.message }), duration: 8 })
         return
@@ -866,8 +964,25 @@ export default function TrainV2Page() {
     trainStore.setRunning(experimentKey, true)
     trainStore.setCurrentStep(experimentKey, 1)
     const startingEpoch = isContinue ? workflowStatus.trainEpoch : 0
-    persistWorkflow({ train: 'running', trainEpoch: startingEpoch, totalEpoch: config.totalEpoch })
+    // 保留已完成的特征提取阶段；但上一轮的 train/index 完成态必须清零，
+    // 否则重新训练时进度卡片还会显示「模型训练完成 / 训练流程全部完成」。
+    const preserved = {
+      preprocess: workflowStatus.preprocess,
+      f0: workflowStatus.f0,
+      audio: workflowStatus.audio,
+      features: workflowStatus.features,
+    }
+    trainStore.setWorkflowStatus(experimentKey, {
+      ...preserved,
+      train: 'running',
+      index: 'pending',
+      trainEpoch: startingEpoch,
+      totalEpoch: config.totalEpoch,
+    })
+    void persistWorkflow({ train: 'running', index: 'pending', trainEpoch: startingEpoch, totalEpoch: config.totalEpoch })
     trainStore.setTrainProgress(experimentKey, { currentEpoch: startingEpoch, currentPercent: 0, latestLoss: '' })
+    // 同步清掉旧日志底部的“成功/执行失败”提示：先写入启动日志，再打开新流
+    updateStep(1, { status: 'process', log: t('train.train_started_reading_log') })
     const recordId = addRecord({
       expDir: workExpDir,
       sr: config.sr,
@@ -887,18 +1002,20 @@ export default function TrainV2Page() {
     })
     trainStore.setCurrentRecordId(experimentKey, recordId)
     const logPath = `${expPath}/train.log`
-    openLogStream(1, logPath)
-    openProgressStream(experimentKey, workExpDir, config.totalEpoch)
-    updateStep(1, { status: 'process', log: t('train.train_started_reading_log') })
+    void openLogStream(1, logPath, '', token, true)
+    void openProgressStream(experimentKey, workExpDir, config.totalEpoch, token)
     try {
       const result = await trainApi.trainModel({ ...config, expDir: workExpDir })
+      // 启动请求返回前用户已经重新开训或停止：旧请求的结果不能再覆盖新状态
+      if (!stillCurrent()) return
       // '底模缺失' / 'Fail' / '错误' 是后端返回的协议字面量，用于判定失败类型，不参与界面翻译
       const modelMissing = result.message.includes('底模缺失')
       const failed = !result.ok || result.message.includes('Fail') || result.message.includes('错误')
       if (failed) {
+        trainRunRef.current += 1
         closeAllStreams()
         updateStep(1, { status: 'error', log: result.message })
-        persistWorkflow({ train: 'error' })
+        void persistWorkflow({ train: 'error' })
         if (modelMissing) {
           message.error({
             content: (
@@ -926,13 +1043,15 @@ export default function TrainV2Page() {
         trainStore.setRunning(experimentKey, false)
       } else {
         updateStep(1, { status: 'process', log: t('train.train_started_log', { detail: result.message }) })
-        persistWorkflow({ train: 'running' })
+        void persistWorkflow({ train: 'running' })
         message.success(t('train.train_started_auto_index'))
       }
     } catch (err) {
+      if (!stillCurrent()) return
+      trainRunRef.current += 1
       closeAllStreams()
       updateStep(1, { status: 'error', log: String(err) })
-      persistWorkflow({ train: 'error' })
+      void persistWorkflow({ train: 'error' })
       const errStr = String(err)
       // '底模缺失' 是后端/Rust 抛出的协议字面量，只用于判定失败类型，不参与界面翻译
       if (errStr.includes('底模缺失')) {
@@ -968,14 +1087,19 @@ export default function TrainV2Page() {
       message.warning(t('train.batch_not_ready'))
       return
     }
+    const stopToken = trainRunRef.current
     try {
       const result = await trainApi.stopTraining(workExpDir)
+      // 停止请求期间用户已经重新开训：不能被这次停止的结果把新训练标成出错
+      if (stopToken !== trainRunRef.current) return
       if (result.ok) {
         message.success(t('train.train_stopped'))
+        // 停止后旧训练流必须立即失效，防止它们继续回写错误或完成提示
+        trainRunRef.current += 1
         closeAllStreams()
         // 停止后要把已保存的轮次留在状态里，界面才会切到「继续训练」
         const savedEpoch = trainProgress.currentEpoch || workflowStatus.trainEpoch
-        persistWorkflow({ train: 'error', trainEpoch: savedEpoch })
+        void persistWorkflow({ train: 'error', trainEpoch: savedEpoch })
         updateStep(1, { status: 'error', log: result.message || t('train.train_stopped_by_user') })
         trainStore.setRunning(experimentKey, false)
         const recordId = trainStore.getCurrentRecordId(experimentKey)
@@ -996,6 +1120,7 @@ export default function TrainV2Page() {
 
   /** 把历史批次接为当前工作位。 */
   const loadBatch = (batch: ExperimentSummary) => {
+    trainRunRef.current += 1
     closeAllStreams()
     trainStore.setRunning(experimentKey, false)
     autoBoundVoiceRef.current = batch.voice
@@ -1004,6 +1129,7 @@ export default function TrainV2Page() {
 
   /** 新建批次模式：解除当前绑定，下一次数据预处理会创建新批次。 */
   const startNewBatch = () => {
+    trainRunRef.current += 1
     closeAllStreams()
     trainStore.setRunning(experimentKey, false)
     autoBoundVoiceRef.current = experimentKey
@@ -1039,6 +1165,8 @@ export default function TrainV2Page() {
         }
         message.success({ content: t('batch.deleted', { size: formatBytes(result.freedBytes) }), duration: 6 })
         if (runExpDir === qualified) {
+          trainRunRef.current += 1
+          closeAllStreams()
           autoBoundVoiceRef.current = ''
           setRunExpDir('')
           setUsage(null)
@@ -1058,6 +1186,9 @@ export default function TrainV2Page() {
       try {
         await loadConfigForExperiment(expDir)
         // 换声音即解除批次绑定，由批次列表自动接上该声音的最新批次
+        trainRunRef.current += 1
+        closeAllStreams()
+        trainStore.setRunning(experimentKey, false)
         autoBoundVoiceRef.current = ''
         setRunExpDir('')
         message.success({ content: t('train.loaded_config', { name: expDir }), key: 'loadConfig', duration: 2 })

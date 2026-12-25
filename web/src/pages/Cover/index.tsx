@@ -23,6 +23,7 @@ import type { CoverParams, CoverPresetKey, CoverVoice } from '@/api/cover'
 import { workspaceApi } from '@/api/workspace'
 import { useCoverStore, type CoverStage } from '@/store/coverStore'
 import { useI18n } from '@/i18n'
+import { formatBytes } from '@/lib/formatBytes'
 
 const STAGES: { key: CoverStage; titleKey: string }[] = [
   { key: 'separate', titleKey: 'cover.stage_separate' },
@@ -89,6 +90,9 @@ export default function CoverPage() {
   const running = useCoverStore((s) => s.running)
   const stage = useCoverStore((s) => s.stage)
   const percent = useCoverStore((s) => s.percent)
+  const overallPercent = useCoverStore((s) => s.overallPercent)
+  const detail = useCoverStore((s) => s.detail)
+  const startedAt = useCoverStore((s) => s.startedAt)
   const log = useCoverStore((s) => s.log)
   const result = useCoverStore((s) => s.result)
   const error = useCoverStore((s) => s.error)
@@ -102,6 +106,19 @@ export default function CoverPage() {
   const [params, setParams] = useState<CoverParams>(DEFAULT_COVER_PARAMS)
   const [songPath, setSongPath] = useState('')
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [elapsedMs, setElapsedMs] = useState(0)
+
+  // 任务运行期间每秒刷新已用时，让等待过程有明确的持续反馈
+  useEffect(() => {
+    if (!running || !startedAt) {
+      setElapsedMs(0)
+      return
+    }
+    const tick = () => setElapsedMs(Date.now() - startedAt)
+    tick()
+    const timer = window.setInterval(tick, 1000)
+    return () => window.clearInterval(timer)
+  }, [running, startedAt])
 
   useEffect(() => {
     let cancelled = false
@@ -130,7 +147,8 @@ export default function CoverPage() {
     coverApi
       .getParams(selected)
       .then((p) => {
-        if (!cancelled) setParams(p)
+        // 旧配置可能没有 gain_version 等新字段：与默认值合并后再用，保存时会写回新版本
+        if (!cancelled) setParams({ ...DEFAULT_COVER_PARAMS, ...p })
       })
       .catch(() => {})
     return () => {
@@ -158,6 +176,15 @@ export default function CoverPage() {
       if (typeof sel === 'string') setSongPath(sel)
     } catch (e) {
       message.error(t('cover.pick_song_failed', { msg: String(e) }))
+    }
+  }
+
+  const revealPath = async (path: string | null | undefined) => {
+    if (!path) return
+    try {
+      await workspaceApi.revealInFolder(path)
+    } catch (e: any) {
+      message.error(t('library.reveal_failed', { msg: e?.message || e }))
     }
   }
 
@@ -322,14 +349,43 @@ export default function CoverPage() {
             </span>
           </SectionHeader>
           <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <Steps size="small" current={stepIndex < 0 ? 0 : stepIndex} status={error ? 'error' : stage === 'done' ? 'finish' : 'process'} items={STAGES.map((s) => ({ title: t(s.titleKey) }))} />
-            <div>
+            <Steps
+              size="small"
+              current={stepIndex < 0 ? 0 : stepIndex}
+              status={error ? 'error' : stage === 'done' ? 'finish' : 'process'}
+              items={STAGES.map((s) => ({
+                title: t(s.titleKey),
+                description:
+                  running && stage === s.key ? `${Math.round(percent)}%` : undefined,
+              }))}
+            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <Progress
-                percent={Math.round(percent)}
+                percent={Math.round(overallPercent)}
                 status={error ? 'exception' : stage === 'done' ? 'success' : 'active'}
                 strokeColor={{ '0%': '#7c3aed', '100%': '#a78bfa' }}
                 trailColor="var(--color-bg-hover)"
               />
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontSize: 12, color: 'var(--color-text-tertiary)' }}>
+                <span>
+                  {stage === 'idle' || stage === 'done'
+                    ? t('cover.overall_progress', { percent: Math.round(overallPercent) })
+                    : t('cover.stage_progress', {
+                        stage: t(STAGES.find((item) => item.key === stage)?.titleKey ?? 'cover.progress'),
+                        percent: Math.round(percent),
+                      })}
+                </span>
+                {running && startedAt > 0 && (
+                  <span>
+                    {t('cover.elapsed', {
+                      time: `${String(Math.floor(elapsedMs / 60000)).padStart(2, '0')}:${String(Math.floor((elapsedMs % 60000) / 1000)).padStart(2, '0')}`,
+                    })}
+                  </span>
+                )}
+              </div>
+              {running && detail && (
+                <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', wordBreak: 'break-word' }}>{detail}</div>
+              )}
             </div>
             <LogViewer content={log} height={120} />
           </div>
@@ -354,20 +410,29 @@ export default function CoverPage() {
             >
               {result.mixed_path}
             </Typography.Text>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <Button
-                size="small"
-                icon={<FolderOpenOutlined />}
-                onClick={async () => {
-                  try {
-                    await workspaceApi.revealInFolder(result.mixed_path)
-                  } catch (e: any) {
-                    message.error(t('library.reveal_failed', { msg: e?.message || e }))
-                  }
-                }}
-              >
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+              <Tag color="green" style={{ marginInlineEnd: 0 }}>
+                {t('cover.delivery')}
+                {result.mixed_bytes != null ? ` · ${formatBytes(result.mixed_bytes)}` : ''}
+              </Tag>
+              {result.master_path && (
+                <Tag color="blue" style={{ marginInlineEnd: 0 }}>
+                  {t('cover.master')}
+                  {result.master_bytes != null ? ` · ${formatBytes(result.master_bytes)}` : ''}
+                </Tag>
+              )}
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <Button size="small" icon={<FolderOpenOutlined />} onClick={() => revealPath(result.mixed_path)}>
                 {t('library.reveal_in_folder')}
               </Button>
+              {result.master_path && (
+                <Tooltip title={<span style={{ wordBreak: 'break-all' }}>{result.master_path}</span>}>
+                  <Button size="small" icon={<FolderOpenOutlined />} onClick={() => revealPath(result.master_path)}>
+                    {t('cover.master')}
+                  </Button>
+                </Tooltip>
+              )}
               <Button size="small" icon={<ReloadOutlined />} disabled={running} onClick={handleGenerate}>
                 {t('cover.regenerate')}
               </Button>
@@ -385,6 +450,9 @@ export default function CoverPage() {
                 {t('cover.open_library')}
               </Button>
             </div>
+            {result.master_path && (
+              <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', lineHeight: 1.6 }}>{t('cover.delivery_note')}</div>
+            )}
           </div>
         </div>
       )}

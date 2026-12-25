@@ -1832,10 +1832,7 @@ pub async fn get_train_status(
 
             // Only read epoch/loss from lines AFTER the last restart marker.
             // This prevents stale data from a previous terminated run.
-            let cutoff = content.rfind("[backend] training process launching...")
-                .map(|pos| pos + content[pos..].find('\n').unwrap_or(0) + 1)
-                .unwrap_or(0);
-            let relevant = &content[cutoff..];
+            let relevant = crate::events::train_log_since_launch(&content);
 
             for line in relevant.lines().rev() {
                 if line.contains("Epoch:") {
@@ -1861,7 +1858,8 @@ pub async fn get_train_status(
             }
 
             let error_keywords = ["Traceback (most recent call last)", "RuntimeError", "Killed", "exitcode", "SIGTERM", "out of memory", "Segmentation fault", "Bus error"];
-            for line in content.lines().rev().take(50) {
+            // 只检查本次启动标记之后的日志，避免重新训练时把上一轮残留的错误行当成本轮异常
+            for line in relevant.lines().rev().take(50) {
                 for kw in &error_keywords {
                     if line.contains(kw) {
                         if error_message.is_empty() {

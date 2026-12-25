@@ -47,8 +47,29 @@ function parseParamSnapshot(json: string | null, t: Translate): { label: string;
     if (typeof p.resample_sr === 'number') {
       rows.push({ label: t('infer.resample_sr'), value: p.resample_sr === 0 ? t('infer.resample_follow_model') : `${p.resample_sr} Hz` })
     }
-    if (typeof p.vocal_gain === 'number') {
-      rows.push({ label: t('infer.vocal_gain'), value: `${p.vocal_gain > 0 ? '+' : ''}${num(p.vocal_gain)} dB` })
+    // 新版翻唱快照：vocal_gain 已被混音层写成实际应用值，微调值另存为 vocal_gain_trim，
+    // 自动匹配基线在 auto_vocal_gain；三者分开显示，避免把实际增益误标成用户微调。
+    const signedGain = (v: number, digits?: number) => `${v > 0 ? '+' : ''}${num(v, digits)} dB`
+    const autoGain = typeof p.auto_vocal_gain === 'number' ? p.auto_vocal_gain : null
+    const trimGain = typeof p.vocal_gain_trim === 'number' ? p.vocal_gain_trim : null
+    const appliedGain = typeof p.vocal_gain === 'number' ? p.vocal_gain : null
+    if (trimGain != null) {
+      if (autoGain != null) rows.push({ label: t('cover.param_auto_gain'), value: signedGain(autoGain, 2) })
+      rows.push({ label: t('cover.param_vocal_trim'), value: signedGain(trimGain) })
+      if (appliedGain != null) rows.push({ label: t('cover.param_vocal_applied'), value: signedGain(appliedGain, 2) })
+      if (typeof p.target_lufs === 'number') rows.push({ label: t('cover.param_target_lufs'), value: `${num(p.target_lufs, 1)} LUFS` })
+      if (typeof p.mix_lufs === 'number') rows.push({ label: t('cover.param_mix_lufs'), value: `${num(p.mix_lufs, 1)} LUFS` })
+      if (typeof p.makeup_gain_db === 'number') rows.push({ label: t('cover.param_makeup_gain'), value: signedGain(p.makeup_gain_db, 2) })
+    } else if (appliedGain != null) {
+      // 旧快照没有 trim/auto 字段：沿用旧标签；gain_version>=1 且无 trim 的独立合成成品标为实际增益
+      const legacy = !(typeof p.gain_version === 'number' && p.gain_version >= 1)
+      rows.push({
+        label: legacy ? t('infer.vocal_gain') : t('cover.param_vocal_applied'),
+        value: signedGain(appliedGain, legacy ? undefined : 2),
+      })
+    }
+    if (typeof p.master_path === 'string' && p.master_path) {
+      rows.push({ label: t('cover.master'), value: p.master_path })
     }
     return rows
   } catch {
@@ -216,7 +237,7 @@ export function OutputLibrary({ refreshToken, title, onlyWorks = false }: Output
                                 {parseParamSnapshot(item.params_json, t).map((row) => (
                                   <div key={row.label} style={{ display: 'flex', gap: 12, justifyContent: 'space-between' }}>
                                     <span style={{ color: 'var(--color-text-tertiary)' }}>{row.label}</span>
-                                    <span style={{ wordBreak: 'break-all', textAlign: 'right' }}>{row.value}</span>
+                                    <span style={{ wordBreak: 'break-all', textAlign: 'right' }} title={row.value}>{row.value}</span>
                                   </div>
                                 ))}
                               </div>

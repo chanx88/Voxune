@@ -35,7 +35,18 @@ pub struct ConvertResponse {
 pub struct MergeResponse {
     pub ok: bool,
     pub message: String,
+    /// 主交付件路径。一键翻唱默认是 MP3 320k；独立合成仍是 WAV。
     pub output_path: String,
+    /// 无损 WAV 母带路径（交付件为压缩格式时存在）。
+    #[serde(default)]
+    pub master_path: Option<String>,
+}
+
+/// 混音交付格式。独立「合成」仍写 WAV；一键翻唱默认写 MP3 320k 交付件并保留 WAV 母带。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum DeliveryFormat {
+    Wav,
+    Mp3,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -87,6 +98,30 @@ pub async fn cancel_infer(state: State<'_, AppState>) -> Result<(), String> {
     }
     state.tasks.release_kind(TaskKind::Infer).await;
     Ok(())
+}
+
+/// 转换阶段的进度事件（不带日志）：percent 为阶段内 0-100。
+fn emit_convert_progress(
+    app: &tauri::AppHandle,
+    event_name: &str,
+    event_id: &str,
+    stage: &str,
+    percent: i32,
+    message: impl Into<String>,
+) {
+    use tauri::Emitter;
+    let _ = app.emit(
+        event_name,
+        &ConvertProgressPayload {
+            event_id: event_id.to_string(),
+            stage: stage.to_string(),
+            kind: "progress".to_string(),
+            current: 0,
+            total: 0,
+            percent: percent.clamp(0, 100),
+            message: message.into(),
+        },
+    );
 }
 
 /// 执行声音转换，并通过 `event_name` 事件通道推送进度。
@@ -331,6 +366,8 @@ sys.stdout.flush()
         .as_ref()
         .map(|p| p.to_string_lossy().to_string())
         .unwrap_or_default();
+    emit_convert_progress(&app, event_name, &event_id, stage, 2, "正在加载声音转换模型...");
+
     let mut cmd = executor.build_command(
         "-c",
         vec![
@@ -386,6 +423,21 @@ sys.stdout.flush()
                 }
                 if trimmed.starts_with("[INFER_PROGRESS]") {
                     let payload = parse_infer_progress(&trimmed, &event_id, stage);
+                    // 普通日志里的关键节点映射为阶段进度：加载模型/提取特征/保存音频
+                    if payload.kind != "progress" {
+                        let msg = payload.message.as_str();
+                        if msg.contains("加载声音转换模型") || msg.contains("检查系统资源") || msg.contains("内存检查") {
+                            emit_convert_progress(&app, event_name, &event_id, stage, 5, msg);
+                        } else if msg.contains("模型加载完成") {
+                            emit_convert_progress(&app, event_name, &event_id, stage, 15, msg);
+                        } else if msg.contains("声音转换中") {
+                            emit_convert_progress(&app, event_name, &event_id, stage, 20, msg);
+                        } else if msg.contains("转换完成，保存音频") {
+                            emit_convert_progress(&app, event_name, &event_id, stage, 99, msg);
+                        } else if msg == "完成" {
+                            emit_convert_progress(&app, event_name, &event_id, stage, 100, msg);
+                        }
+                    }
                     let _ = app.emit(event_name, &payload);
                 } else if trimmed.starts_with('{') {
                     last_json_line = trimmed;
@@ -459,6 +511,9 @@ sys.stdout.flush()
 
     let response: ConvertResponse = serde_json::from_str(&last_json_line)
         .map_err(|e| format!("解析结果失败: {}", e))?;
+    if response.ok {
+        emit_convert_progress(&app, event_name, &event_id, stage, 100, "音色转换完成");
+    }
 
     // 成品登记：失败不影响转换结果，但要在日志里留痕
     if response.ok {
@@ -595,16 +650,31 @@ pub async fn merge_audio(
     vocal_gain: f32,
     state: State<'_, AppState>,
 ) -> Result<MergeResponse, String> {
-    do_merge_audio(vocal_path, instrumental_path, vocal_gain, None, &state).await
+    do_merge_audio(
+        vocal_path,
+        instrumental_path,
+        vocal_gain,
+        None,
+        DeliveryFormat::Wav,
+        None,
+        &state,
+    )
+    .await
 }
 
 /// 混音执行体：独立合成与一键翻唱共用，产物同样登记进成品库。
 ///
 /// filter 链与进程调用都在 `voxune_media::mix`，壳层只负责命名、落库和回话。
+///
+/// `target_lufs`：一键翻唱传入源曲综合响度，做静态电平匹配；独立合成传 None。
+/// `delivery`：一键翻唱默认 `Mp3`（交付件进成品库，另存 WAV 母带到 outputs/masters）；
+/// 独立合成保持 `Wav`。
 pub(crate) async fn do_merge_audio(
     vocal_path: String,
     instrumental_path: String,
     vocal_gain: f32,
+    target_lufs: Option<f64>,
+    delivery: DeliveryFormat,
     params_json: Option<String>,
     state: &State<'_, AppState>,
 ) -> Result<MergeResponse, String> {
@@ -645,38 +715,93 @@ pub(crate) async fn do_merge_audio(
     // 合成作品名沿用转换成品的 `<song>_<voice>_<run_id>_key<±N>` 批次串，并以 `merged_` 开头；
     // 认不出命名时退化为 `merged_<歌名>_<HHmm>`，不再叠加双时间戳。
     let hhmm = Local::now().format("%H%M").to_string();
-    let stem = mix_stem(vocal_stem, &hhmm);
+    let base_stem = mix_stem(vocal_stem, &hhmm);
 
     let workspace = state.workspace_root.read().await;
-    let mixed_dir = WorkspaceLayout::new(&*workspace).draft_dir();
-    std::fs::create_dir_all(&mixed_dir).map_err(|e| format!("创建混音输出目录失败: {}", e))?;
-    let output_path = unique_output_path(&mixed_dir, &stem, "wav");
+    let layout = WorkspaceLayout::new(&*workspace);
+    let draft_dir = layout.draft_dir();
+    let masters_dir = layout.masters_dir();
+    std::fs::create_dir_all(&draft_dir).map_err(|e| format!("创建混音输出目录失败: {}", e))?;
+    if delivery == DeliveryFormat::Mp3 {
+        std::fs::create_dir_all(&masters_dir)
+            .map_err(|e| format!("创建母带目录失败: {}", e))?;
+    }
 
-    if let Err(e) = voxune_media::mix::mix(
+    let (master_path, delivery_path) = unique_merge_paths(&draft_dir, &masters_dir, &base_stem, delivery);
+
+    let report = match voxune_media::mix::mix(
         &ffmpeg,
         Path::new(&vocal_path),
         Path::new(&instrumental_path),
         vocal_gain,
-        &output_path,
+        target_lufs,
+        &master_path,
     ) {
-        return Ok(MergeResponse {
-            ok: false,
-            message: format!("合成失败: {e}"),
-            output_path: String::new(),
-        });
+        Ok(r) => r,
+        Err(e) => {
+            return Ok(MergeResponse {
+                ok: false,
+                message: format!("合成失败: {e}"),
+                output_path: String::new(),
+                master_path: None,
+            });
+        }
+    };
+
+    if delivery == DeliveryFormat::Mp3 {
+        if let Err(e) = voxune_media::export::encode_mp3(&ffmpeg, &master_path, &delivery_path) {
+            return Ok(MergeResponse {
+                ok: false,
+                message: e.to_string(),
+                output_path: String::new(),
+                master_path: Some(master_path.to_string_lossy().to_string()),
+            });
+        }
     }
 
-    // 成品登记：混音同样进入成品库，元数据从转换成品名继承
+    eprintln!(
+        "[infer] 混音完成：人声增益 {:+.2} dB，响度补偿 {:+.2} dB，raw_lufs={:?}，final_lufs={:?}，交付={}，母带={}",
+        vocal_gain,
+        report.makeup_db,
+        report.raw_lufs,
+        report.final_lufs,
+        delivery_path.display(),
+        master_path.display()
+    );
+
+    // 成品登记：混音同样进入成品库，元数据从转换成品名继承。
+    // 交付件（MP3）是作品；WAV 母带留在 outputs/masters，不重复登记。
     let (song, voice, run_id, transpose) = parse_vocal_identity(vocal_stem);
-    let bytes = std::fs::metadata(&output_path)
+    let bytes = std::fs::metadata(&delivery_path)
         .map(|m| m.len() as i64)
         .unwrap_or(0);
+    let master_path_str = (delivery == DeliveryFormat::Mp3)
+        .then(|| master_path.to_string_lossy().to_string());
+    let params_json = params_json.map(|raw| {
+        match serde_json::from_str::<serde_json::Value>(&raw) {
+            Ok(mut v) if v.is_object() => {
+                v["delivery_format"] = serde_json::json!(if delivery == DeliveryFormat::Mp3 { "mp3" } else { "wav" });
+                if let Some(master) = &master_path_str {
+                    v["master_path"] = serde_json::json!(master);
+                }
+                if let Some(lufs) = target_lufs {
+                    v["target_lufs"] = serde_json::json!(lufs);
+                }
+                if let Some(lufs) = report.final_lufs {
+                    v["mix_lufs"] = serde_json::json!(lufs);
+                }
+                v["makeup_gain_db"] = serde_json::json!(report.makeup_db);
+                v.to_string()
+            }
+            _ => raw,
+        }
+    });
     if let Err(e) = state
         .db
         .upsert_output(crate::database::OutputRecord {
             id: 0,
             kind: "mixed".to_string(),
-            path: output_path.to_string_lossy().to_string(),
+            path: delivery_path.to_string_lossy().to_string(),
             song,
             voice,
             run_id,
@@ -694,8 +819,43 @@ pub(crate) async fn do_merge_audio(
     Ok(MergeResponse {
         ok: true,
         message: "合成完成".to_string(),
-        output_path: output_path.to_string_lossy().to_string(),
+        output_path: delivery_path.to_string_lossy().to_string(),
+        master_path: master_path_str,
     })
+}
+
+/// 为一次混音选一对互不冲突的路径：交付件与母带必须共用同一个 stem。
+///
+/// MP3 模式：交付件 `draft/<stem>.mp3`，母带 `masters/<stem>.wav`；
+/// WAV 模式：两者都是 `draft/<stem>.wav`。任一目标（含同名旧 draft wav）已存在
+/// 就整体换 `-2`、`-3`……，避免交付件与母带/历史作品串名。
+fn unique_merge_paths(
+    draft_dir: &std::path::Path,
+    masters_dir: &std::path::Path,
+    base_stem: &str,
+    delivery: DeliveryFormat,
+) -> (std::path::PathBuf, std::path::PathBuf) {
+    let mut n = 2;
+    let mut stem = base_stem.to_string();
+    loop {
+        let master = if delivery == DeliveryFormat::Mp3 {
+            masters_dir.join(format!("{stem}.wav"))
+        } else {
+            draft_dir.join(format!("{stem}.wav"))
+        };
+        let delivery_path = if delivery == DeliveryFormat::Mp3 {
+            draft_dir.join(format!("{stem}.mp3"))
+        } else {
+            master.clone()
+        };
+        let legacy_draft_wav = draft_dir.join(format!("{stem}.wav"));
+        let draft_slot_used = delivery == DeliveryFormat::Mp3 && legacy_draft_wav.exists();
+        if !master.exists() && !delivery_path.exists() && !draft_slot_used {
+            return (master, delivery_path);
+        }
+        stem = format!("{base_stem}-{n}");
+        n += 1;
+    }
 }
 
 /// 人声/伴奏分离产物自带的角色前缀。它们描述的是「这条轨是什么」，不属于歌名。
@@ -806,6 +966,8 @@ pub struct DeleteOutputResponse {
 }
 
 /// 删除一个转换/混音成品，连同 `.stft.npy` 旁路缓存一起移入回收站。
+/// 若成品参数快照里记录了 `master_path`（WAV 母带），也一并回收，避免
+/// 删除作品后母带永久残留在 `outputs/masters`。
 /// 只允许删除 `outputs/` 下的文件，避免误删任意路径。
 #[tauri::command]
 pub async fn delete_output(
@@ -832,9 +994,26 @@ pub async fn delete_output(
         return Err(format!("只能删除输出目录下的成品：{}", path));
     }
 
+    // 母带未单独登记在成品库，但参数快照里有路径；删交付件时把它一起回收。
+    // 只接受 outputs/masters 目录内的路径，避免被异常快照引导到任意文件。
+    let master_path = state
+        .db
+        .get_output_by_path(path.clone())
+        .await
+        .ok()
+        .flatten()
+        .and_then(|record| record.params_json)
+        .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
+        .and_then(|v| v.get("master_path").and_then(|p| p.as_str()).map(str::to_string))
+        .map(std::path::PathBuf::from)
+        .filter(|p| p.is_file() && p.starts_with(layout.masters_dir()));
+
     let mut freed = cleanup::move_to_trash(&layout, "outputs", &src);
     // 直播相位模板缓存与成品同名同目录，删除成品时一并带走
     freed += cleanup::move_to_trash(&layout, "outputs", &src.with_extension("stft.npy"));
+    if let Some(master) = master_path {
+        freed += cleanup::move_to_trash(&layout, "outputs", &master);
+    }
 
     if let Err(e) = state.db.delete_output_by_path(path).await {
         eprintln!("[infer] 删除成品索引失败: {}", e);
@@ -1100,6 +1279,30 @@ fn find_experiment_index(model_path: &std::path::Path) -> Option<std::path::Path
     files.into_iter().last()
 }
 
+    #[test]
+    fn segment_line_from_pipeline_is_numeric_progress() {
+        // 与 infer/modules/vc/pipeline.py 的真实输出逐字一致
+        let line = "[INFER_PROGRESS][segment] 2/4 59% 处理音频段";
+        let p = parse_infer_progress(line, "evt", "convert");
+        assert_eq!(p.kind, "progress");
+        assert_eq!((p.current, p.total, p.percent), (2, 4, 59));
+        assert_eq!(p.message, "处理音频段");
+    }
+
+    #[test]
+    fn key_node_log_lines_stay_logs_for_stage_mapping() {
+        for line in [
+            "[INFER_PROGRESS] 加载声音转换模型(my_voice.pth)...",
+            "[INFER_PROGRESS] 模型加载完成",
+            "[INFER_PROGRESS] F0检测: 有效帧=2000/4200 (47%)",
+            "[INFER_PROGRESS] 转换完成 (16.1s)",
+        ] {
+            let p = parse_infer_progress(line, "evt", "convert");
+            assert_eq!(p.kind, "log", "line should be log: {}", line);
+            assert!(!p.message.is_empty());
+        }
+    }
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1135,5 +1338,50 @@ mod tests {
         assert_eq!(song_stem("instrument_枪火"), "枪火");
         assert_eq!(song_stem("枪火"), "枪火");
         assert_eq!(song_stem("vocal_"), "audio");
+    }
+
+    fn path_test_dir(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "voxune-merge-paths-{}-{}",
+            name,
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn mp3_merge_paths_share_a_stem_and_dodge_existing_targets() {
+        let root = path_test_dir("mp3");
+        let draft = root.join("draft");
+        let masters = root.join("masters");
+        std::fs::create_dir_all(&draft).unwrap();
+        std::fs::create_dir_all(&masters).unwrap();
+
+        let (master, delivery) =
+            unique_merge_paths(&draft, &masters, "merged_demo_0955", DeliveryFormat::Mp3);
+        assert_eq!(master, masters.join("merged_demo_0955.wav"));
+        assert_eq!(delivery, draft.join("merged_demo_0955.mp3"));
+
+        // 同名 mp3 已存在：整体换 -2，母带仍和交付件同 stem。
+        std::fs::write(&delivery, b"x").unwrap();
+        let (master2, delivery2) =
+            unique_merge_paths(&draft, &masters, "merged_demo_0955", DeliveryFormat::Mp3);
+        assert_eq!(master2, masters.join("merged_demo_0955-2.wav"));
+        assert_eq!(delivery2, draft.join("merged_demo_0955-2.mp3"));
+
+        // 只有同名旧 draft wav（独立合成）存在时也要让位，不能两个格式同名并存。
+        std::fs::write(draft.join("merged_legacy_0955.wav"), b"x").unwrap();
+        let (master3, delivery3) =
+            unique_merge_paths(&draft, &masters, "merged_legacy_0955", DeliveryFormat::Mp3);
+        assert_eq!(master3, masters.join("merged_legacy_0955-2.wav"));
+        assert_eq!(delivery3, draft.join("merged_legacy_0955-2.mp3"));
+
+        let (wav, wav_delivery) =
+            unique_merge_paths(&draft, &masters, "merged_demo_0955", DeliveryFormat::Wav);
+        assert_eq!(wav, draft.join("merged_demo_0955.wav"));
+        assert_eq!(wav_delivery, wav);
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

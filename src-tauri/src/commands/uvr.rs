@@ -398,43 +398,184 @@ else:
     Ok(response)
 }
 
+fn step_start_label(step: &str) -> &'static str {
+    match step {
+        "file" => "[file]",
+        "segment" => "[segment]",
+        "phase" => "[phase]",
+        _ => "",
+    }
+}
+
 fn parse_uvr_progress(line: &str, event_id: &str, stage: &str) -> SeparateProgressPayload {
     let after_tag = line.strip_prefix("[UVR_PROGRESS]").unwrap_or(line);
 
-    let file_tag_end = after_tag.find(']').unwrap_or(0);
-    let step_start = if file_tag_end > 0 && after_tag.as_bytes().get(0) == Some(&b'[') {
-        after_tag[file_tag_end + 1..].trim_start()
+    // 第一个 [...] 可能是文件前缀（如 `[1/2]`），也可能直接就是进度标签
+    // （无 file_tag 时是 `[phase]`/`[segment]`/`[file]`）。不能一律把第一个方括号
+    // 当成 file_tag 跳过，否则无文件前缀的行会丢掉 step 标签、被误判成普通日志。
+    let after_trim = after_tag.trim_start();
+    let first_end = after_trim.find(']').unwrap_or(0);
+    let first_label = if first_end > 0 && after_trim.as_bytes().get(0) == Some(&b'[') {
+        after_trim[1..first_end].trim()
     } else {
-        after_tag.trim_start()
+        ""
+    };
+    let is_step_label = matches!(first_label, "file" | "segment" | "phase");
+    let step_start = if after_trim.as_bytes().get(0) == Some(&b'[') && first_end > 0 && !is_step_label {
+        after_trim[first_end + 1..].trim_start()
+    } else {
+        after_trim
     };
 
     let (step, rest) = if step_start.starts_with("[file]") {
         ("file", step_start.strip_prefix("[file] ").unwrap_or(step_start))
     } else if step_start.starts_with("[segment]") {
         ("segment", step_start.strip_prefix("[segment] ").unwrap_or(step_start))
+    } else if step_start.starts_with("[phase]") {
+        ("phase", step_start.strip_prefix("[phase] ").unwrap_or(step_start))
     } else {
         ("", step_start)
     };
 
     let parts: Vec<&str> = rest.splitn(3, ' ').collect();
-    let (current, total, percent, message) = if parts.len() >= 3 {
-        let cur = parts[0].split('/').next().unwrap_or("0").parse().unwrap_or(0);
-        let tot = parts[0].split('/').nth(1).unwrap_or("1").parse().unwrap_or(1);
-        let pct = parts[1].trim_end_matches('%').parse().unwrap_or(0);
-        (cur, tot, pct, parts.get(2).unwrap_or(&"").to_string())
+    // 只有带 [file]/[segment]/[phase] 且 current/total 与百分比都合法的行才是数值进度；
+    // 像 `[UVR_PROGRESS] 开始分离...` 这样的普通日志必须按 kind=log 转发，
+    // 否则会被前端当成 percent=0 的 progress，把阶段内百分比和独立 UVR 页进度条闪回 0。
+    let parsed: Option<(i32, i32, i32, String)> = if !step.is_empty()
+        && parts.len() >= 3
+        && parts[0].contains('/')
+        && parts[1].trim_end_matches('%').parse::<i32>().is_ok()
+    {
+        let cur_raw = parts[0].split('/').next().unwrap_or("");
+        let tot_raw = parts[0].split('/').nth(1).unwrap_or("");
+        match (cur_raw.parse::<i32>(), tot_raw.parse::<i32>()) {
+            // phase 阶段进度（如模型加载/准备）故意用 0/0 + percent 表达，
+            // 因此 total=0 仍是合法进度，不能要求 tot > 0。
+            (Ok(cur), Ok(tot)) if cur >= 0 && tot >= 0 => {
+                let pct = parts[1].trim_end_matches('%').parse::<i32>().unwrap_or(0);
+                Some((cur, tot, pct, parts.get(2).unwrap_or(&"").to_string()))
+            }
+            _ => None,
+        }
     } else {
-        (0, 0, 0, rest.to_string())
+        None
     };
 
-    SeparateProgressPayload {
-        event_id: event_id.to_string(),
-        stage: stage.to_string(),
-        kind: "progress".to_string(),
-        step: step.to_string(),
-        current,
-        total,
-        percent,
-        message,
-        result: None,
+    match parsed {
+        Some((current, total, percent, message)) => SeparateProgressPayload {
+            event_id: event_id.to_string(),
+            stage: stage.to_string(),
+            kind: "progress".to_string(),
+            step: step.to_string(),
+            current,
+            total,
+            percent,
+            message,
+            result: None,
+        },
+        None => {
+            // 普通日志保留 [file] 之类的上下文前缀，便于在日志里排查
+            let message = if step.is_empty() {
+                after_tag.trim_start().to_string()
+            } else {
+                format!("{} {}", step_start_label(step), rest.trim())
+            };
+            SeparateProgressPayload {
+                event_id: event_id.to_string(),
+                stage: stage.to_string(),
+                kind: "log".to_string(),
+                step: String::new(),
+                current: 0,
+                total: 0,
+                percent: 0,
+                message,
+                result: None,
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn phase_progress_with_zero_total_is_still_progress() {
+        // 阶段进度故意用 0/0 + percent 表达，不能被当成普通日志丢掉
+        let p = parse_uvr_progress("[UVR_PROGRESS][1/1][phase] 0/0 10% 分离模型已就绪", "evt", "separate");
+        assert_eq!(p.kind, "progress");
+        assert_eq!(p.step, "phase");
+        assert_eq!(p.percent, 10);
+        assert_eq!(p.message, "分离模型已就绪");
+
+        // 没有文件前缀时同样要识别
+        let p2 = parse_uvr_progress("[UVR_PROGRESS][phase] 0/0 3% 准备分离模型...", "evt", "separate");
+        assert_eq!(p2.kind, "progress");
+        assert_eq!(p2.step, "phase");
+        assert_eq!(p2.percent, 3);
+        assert_eq!(p2.message, "准备分离模型...");
+    }
+
+    #[test]
+    fn segment_progress_parses_current_total_and_percent() {
+        let line = "[UVR_PROGRESS][1/1][segment] 3/8 46% 正在分离分块 3/8";
+        let p = parse_uvr_progress(line, "evt", "separate");
+        assert_eq!(p.kind, "progress");
+        assert_eq!(p.step, "segment");
+        assert_eq!((p.current, p.total, p.percent), (3, 8, 46));
+        assert_eq!(p.message, "正在分离分块 3/8");
+    }
+
+    #[test]
+    fn plain_uvr_log_is_not_treated_as_progress() {
+        // 普通日志不能变成 percent=0 的 progress，否则前端阶段进度会被拉回 0
+        let p = parse_uvr_progress("[UVR_PROGRESS][1/1] 开始分离...", "evt", "separate");
+        assert_eq!(p.kind, "log");
+        assert_eq!(p.percent, 0);
+        assert!(p.message.contains("开始分离"));
+        // `[file]` 这种非数值的 step 行也只能是普通日志
+        let p2 = parse_uvr_progress("[UVR_PROGRESS][1/1][file] 开始分离: a.mp3", "evt", "separate");
+        assert_eq!(p2.kind, "log");
+        assert!(p2.message.starts_with("[file]"));
+        assert!(p2.message.contains("开始分离"));
+    }
+
+    #[test]
+    fn real_separator_log_sequence_maps_to_monotonic_progress() {
+        // 取自真实运行 infer/modules/vocal_sep_mps.py 的 stdout 行
+        let lines = [
+            "[UVR_PROGRESS][1/1][phase] 0/0 3% 准备分离模型...",
+            "[UVR_PROGRESS] 加载模型 model_bs_roformer_ep_317_sdr_12.9755.ckpt (约 609.7MB)...",
+            "[UVR_PROGRESS] 模型加载中...",
+            "[UVR_PROGRESS] 模型 model_bs_roformer_ep_317_sdr_12.9755.ckpt 加载完成",
+            "[UVR_PROGRESS] 分离分块：dim_t 801 → 801（模型默认，块长 8.00s，重叠 2.00s，步进 6.00s）",
+            "[UVR_PROGRESS][1/1][phase] 0/0 10% 分离模型已就绪",
+            "[UVR_PROGRESS][1/1] 开始分离...",
+            "[UVR_PROGRESS][1/1][phase] 0/0 15% 正在处理音频 (BS-RoFormer MPS 加速)...",
+            "[UVR_PROGRESS][1/1][segment] 1/2 57% 正在分离分块 1/2",
+            "[UVR_PROGRESS][1/1][segment] 2/2 100% 正在分离分块 2/2",
+            "[UVR_PROGRESS][1/1] 分离完成，查找输出文件...",
+            "[UVR_PROGRESS][1/1] 分离完成 (12.5s)",
+        ];
+        let mut percent_seq = Vec::new();
+        for line in lines {
+            let p = parse_uvr_progress(line, "evt", "separate");
+            if p.kind == "progress" {
+                percent_seq.push(p.percent);
+            } else {
+                assert_eq!(p.kind, "log");
+                assert_eq!(p.percent, 0);
+            }
+        }
+        assert_eq!(percent_seq, vec![3, 10, 15, 57, 100]);
+        // 单调不回退
+        assert!(percent_seq.windows(2).all(|w| w[1] >= w[0]));
+    }
+
+    #[test]
+    fn malformed_progress_line_falls_back_to_log_keeping_prefix() {
+        let p = parse_uvr_progress("[UVR_PROGRESS][file.mp3][phase] oops", "evt", "separate");
+        assert_eq!(p.kind, "log");
+        assert!(p.message.starts_with("[phase]"));
     }
 }

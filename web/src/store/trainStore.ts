@@ -193,14 +193,22 @@ export const useTrainStore = create<TrainState>()((set, get) => ({
 
   clearExperiment: (expDir) =>
     set((state) => {
-      const newState = { ...state }
-      delete newState.workflowStatus[expDir]
-      delete newState.trainProgress[expDir]
-      delete newState.steps[expDir]
-      delete newState.running[expDir]
-      delete newState.currentStep[expDir]
-      delete newState.checkpointPath[expDir]
-      delete newState.currentRecordId[expDir]
-      return newState
+      // 每个嵌套字典都要新建：只浅拷贝顶层再 delete 会原地修改旧状态，
+      // 持有旧快照的组件/闭包会同时“看到”被清空的数据，导致重训时状态回写错乱。
+      const drop = <T,>(map: Record<string, T>) => {
+        if (!(expDir in map)) return map
+        const next = { ...map }
+        delete next[expDir]
+        return next
+      }
+      return {
+        workflowStatus: drop(state.workflowStatus),
+        trainProgress: drop(state.trainProgress),
+        steps: drop(state.steps),
+        running: drop(state.running),
+        currentStep: drop(state.currentStep),
+        checkpointPath: drop(state.checkpointPath),
+        currentRecordId: drop(state.currentRecordId),
+      }
     }),
 }))

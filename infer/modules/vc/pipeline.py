@@ -380,6 +380,19 @@ class Pipeline(object):
         times[1] += t2 - t1
 
         total_segments = len(opt_ts) + 1
+        # 推理阶段占转换阶段进度的 20%-98%（前 20% 留给模型加载/F0 提取/特征准备），
+        # 每完成一段就上报一次；98 之后留给「保存音频 99」与「完成 100」，
+        # 保证阶段内百分比单调递增，不会在收尾时从 100 掉回 97。
+        def _emit_segment(done_count):
+            if total_segments <= 0:
+                return
+            pct = 20 + int(done_count / total_segments * 78)
+            pct = max(20, min(98, pct))
+            sys.stdout.write(
+                f"[INFER_PROGRESS][segment] {done_count}/{total_segments} {pct}% 处理音频段\n"
+            )
+            sys.stdout.flush()
+
         for idx, t in enumerate(opt_ts):
             t = t // self.window * self.window
             if if_f0 == 1:
@@ -415,10 +428,7 @@ class Pipeline(object):
                     )[self.t_pad_tgt : -self.t_pad_tgt]
                 )
             s = t
-            pct = int((idx + 1) / total_segments * 100)
-            if pct % 20 == 0 or idx == len(opt_ts) - 1:
-                sys.stdout.write(f"[INFER_PROGRESS][segment] {idx+1}/{total_segments} {pct}% 处理音频段\n")
-                sys.stdout.flush()
+            _emit_segment(idx + 1)
         if if_f0 == 1:
             audio_opt.append(
                 self.vc(
@@ -451,6 +461,7 @@ class Pipeline(object):
                     protect,
                 )[self.t_pad_tgt : -self.t_pad_tgt]
             )
+        _emit_segment(total_segments)
         audio_opt = np.concatenate(audio_opt)
         expected_len = int(len(audio) * tgt_sr / 16000)
         if len(audio_opt) < expected_len:

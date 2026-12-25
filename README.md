@@ -42,7 +42,7 @@ Pick a voice, pick a song, click once. Voxune splits the song, swaps the vocals 
 </p>
 
 ```
-🎵 a song ─▶ ✂️ split vocals / instrumental ─┬─▶ 🔄 swap vocals for your voice ─▶ 🎚 back on the music ─▶ 🎧 your cover.wav
+🎵 a song ─▶ ✂️ split vocals / instrumental ─┬─▶ 🔄 swap vocals for your voice ─▶ 🎚 back on the music ─▶ 🎧 your cover MP3 + WAV master
                                             └─▶ 🎤 sing along live, retuned in real time
 ```
 
@@ -91,7 +91,9 @@ Voxune opens on **一键翻唱 (Cover)**. One button runs the whole pipeline: se
 
 When it finishes, the cover appears in the **翻唱作品** card with a player. It is also listed in **作品列表**, where you can star it, **定稿** (move it to the permanent `outputs/final` folder) or delete it (moved to a trash folder and purged after 7 days).
 
-Optional **生成配置** opens the tuning drawer: transpose, pitch method, retrieval ratio and vocal level. Settings are saved per voice; most people never need to touch them.
+One-click covers default to an **MP3 320k delivery file** for small size and easy sharing, while the lossless **WAV master** is kept in `outputs/masters/` for further editing or re-export. The result card can open both files.
+
+Optional **生成配置** opens the tuning drawer: transpose, pitch method, retrieval ratio and vocal fine-tune. The new vocal is first matched automatically to the original singer’s loudness; the slider only trims from there. Settings are saved per voice; most people never need to touch them.
 
 <details>
 <summary><b>Prefer to run each stage yourself? (advanced mode)</b></summary>
@@ -302,7 +304,7 @@ Output: the output library — `<song>_<voice>_<run>_key<n>_<HHMM>.wav` (old lay
 | 新的人声音频 | The converted vocal | Auto-filled |
 | 伴奏音频 | The instrumental from step 1 | Auto-detected; use **快速** to pick it manually |
 | 输出文件夹 | Where the cover is written | `<workspace>/outputs/draft` |
-| 人声音量 (dB) | Vocal level against the music | 6 dB |
+| 人声音量 (dB) | Vocal level against the music (manual merge) | 0 dB (no change) |
 
 Output: `merged_*.wav`. Hit **定稿** in the output library to move a keeper into `outputs/final/`.
 
@@ -438,7 +440,7 @@ Live mode skips the offline RVC pass: your mic → F0 detection → snap to the 
 | Rust core | Tauri 2 commands | file/workspace handling, audio decoding, merge & export, SQLite history, process control |
 | Python engine | PyTorch MPS + ONNX Runtime | RVC v2 inference, training pipeline, vocal separation (`audio-separator`) |
 
-**Workspace layout:** the workspace is the `workspace/` folder inside your data folder, and there is only one layout: `inputs/` (raw + training audio) · `work/` (datasets, runs, cache, cover jobs) · `outputs/draft` + `outputs/final` · `models/<voice>/weights`.
+**Workspace layout:** the workspace is the `workspace/` folder inside your data folder, and there is only one layout: `inputs/` (raw + training audio) · `work/` (datasets, runs, cache, cover jobs) · `outputs/draft` + `outputs/final` + `outputs/masters` (WAV masters) · `models/<voice>/weights`.
 
 </details>
 

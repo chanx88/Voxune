@@ -42,7 +42,8 @@ pub struct SystemStats {
 /// 分离任务（audio-separator / MDXC-RoFormer）参数
 #[derive(Debug, Clone, Serialize)]
 pub struct SeparationPlan {
-    /// 相对模型自带 dim_t 的**缩放百分比**，取值 1..=100（100 = 用模型默认，50 = 减半）。
+    /// 相对模型自带 dim_t 的**缩放百分比**。宿主现固定下发 75%（约 600，块长约 6s），
+    /// 不再按内存紧张静默降到 50%；字段保留以兼容环境变量与测试。
     ///
     /// 只允许 ≤100：放大 dim_t 会让 step 仍按默认 overlap 走、块间重叠做冗余前向，
     /// 实测比默认慢 76%，是纯负收益（见 `separation()` 的实测表）。
@@ -108,20 +109,23 @@ impl SystemStats {
     /// 放大到 1201（chunk=12s），step 仍被 clamp 成 8s → 相邻块重叠 1/3 做冗余前向，
     /// 实测 33.5s / 0.90x 实时，比默认**慢 76%**。放大分块是纯负收益。
     ///
-    /// 因此这里只下发 ≤100 的比例：内存宽裕取 75%（约 601，保真优于 25dB），
-    /// 内存紧张取 50%（约 401，既省峰值内存又更快）。Python 侧会同步把 overlap
-    /// 抬到 chunk 长度，保证 step==chunk_size、任何档位都不产生重叠冗余。
+    /// 因此这里**固定下发 75%**（约 600，块长约 6s）：50% 档（约 400，4s 块）在长曲
+    /// 上留下可测的 4s 周期接缝，不再作为内存紧张时的静默回退。Python 侧会在
+    /// audio-separator 0.44.2 的秒语义下令 step = chunk - 约 2s（块间约 2s 重叠），
+    /// 用平滑加权把接缝抹平；0.47+ 的 overlap 语义是「重叠窗口数」，升级依赖时需
+    /// 重写该换算。
     pub fn separation(&self) -> SeparationPlan {
         let budget = self.budget_mb(0);
-        let dim_t_scale_pct = if budget >= 4096 { 75 } else { 50 };
+        // 固定 75%：质量/速度折中，且避免 50% 档（4s 块）的周期接缝。
+        let dim_t_scale_pct = 75;
         let plan = SeparationPlan {
             dim_t_scale_pct,
             threads: self.interactive_threads(),
             budget_mb: budget,
         };
         log::info!(
-            "[RESOURCE] 分离参数 dim_t 取模型默认的 {}% threads={} (可用 {}MB / 总 {}MB → 预算 {}MB；\
-             注：分离瓶颈是 MPS 串行前向，线程数不影响关键路径)",
+            "[RESOURCE] 分离参数 dim_t 固定取模型默认的 {}%（约 6s 块 + ~2s 重叠）threads={} \
+             (可用 {}MB / 总 {}MB → 预算 {}MB；注：分离瓶颈是 MPS 串行前向，线程数不影响关键路径)",
             plan.dim_t_scale_pct,
             plan.threads,
             self.avail_mem_mb,
@@ -473,12 +477,13 @@ mod tests {
 
     #[test]
     fn small_machine_stays_conservative() {
-        // 16GB 机器只剩 1.4GB：下调分块、短分段，batch=1 且不缓存数据集
+        // 16GB 机器只剩 1.4GB：转换/训练仍收紧，但分离固定 75%，不再静默降到 50%
+        // （50% 档的 4s 块在长曲上留下周期接缝；接缝由 Python 侧 ~2s 重叠抹平）。
         let s = stats(16 * 1024, 1400, 8, None);
         let sep = s.separation();
         assert_eq!(
-            sep.dim_t_scale_pct, 50,
-            "内存紧张时应缩短分块：既压峰值内存又更快（实测 401 档 1.95x）"
+            sep.dim_t_scale_pct, 75,
+            "分离固定 75%：不再因内存紧张静默回退到 50%"
         );
         assert_eq!(s.training(600, None).batch_size, 1);
         assert!(
@@ -505,6 +510,25 @@ mod tests {
         );
         assert!(s.training(500, None).batch_size >= 8);
         assert!(s.training(500, None).cache_data_in_gpu);
+    }
+
+    #[test]
+    fn separation_scale_is_fixed_75_across_memory_tiers() {
+        // 内存再紧、再宽裕都固定 75%：50% 档已被证明会留下 4s 周期接缝。
+        for (total, avail) in [
+            (8 * 1024u64, 1024u64),
+            (16 * 1024, 1400),
+            (24 * 1024, 4 * 1024),
+            (64 * 1024, 40 * 1024),
+            (128 * 1024, 110 * 1024),
+        ] {
+            let s = stats(total, avail, 12, None);
+            assert_eq!(
+                s.separation().dim_t_scale_pct,
+                75,
+                "total={total}MB avail={avail}MB 时分离档位不应变化"
+            );
+        }
     }
 
     #[test]

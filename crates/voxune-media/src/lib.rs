@@ -8,7 +8,9 @@
 //!   便于用固定文本做单元测试，不需要真实媒体文件。
 
 pub mod edit;
+pub mod export;
 pub mod ffmpeg;
+pub mod measure;
 pub mod mix;
 pub mod probe;
 pub mod split;

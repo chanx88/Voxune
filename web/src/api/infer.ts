@@ -91,7 +91,7 @@ export const inferApi = {
   async mergeAudio(
     vocalPath: string,
     instrumentalPath: string,
-    // 兜底值与 CoverParams::default() / DEFAULT_COVER_PARAMS 保持一致：0 dB 还原原曲比例
+    // 独立合成不会自动匹配原唱电平：0 dB 表示不增减（一键翻唱才会自动校准）
     vocalGain: number = 0
   ): Promise<MergeResponse> {
     return invoke('merge_audio', {

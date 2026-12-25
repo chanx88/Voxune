@@ -8,7 +8,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 /// 新建工作区时一次性建立的目录，让「进/算/出/留」在文件管理器里一眼可见。
-pub const SKELETON_DIRS: [&str; 9] = [
+pub const SKELETON_DIRS: [&str; 10] = [
     "inputs/raw",
     "inputs/training",
     "work/runs",
@@ -17,6 +17,7 @@ pub const SKELETON_DIRS: [&str; 9] = [
     "work/cover",
     "outputs/draft",
     "outputs/final",
+    "outputs/masters",
     "models",
 ];
 
@@ -82,6 +83,11 @@ impl WorkspaceLayout {
     /// 用户定稿的成品（永不自动清理）。
     pub fn final_output_dir(&self) -> PathBuf {
         self.root.join("outputs").join("final")
+    }
+
+    /// 无损 WAV 母带目录。交付件（MP3 等）登记在成品库，母带只按需取用。
+    pub fn masters_dir(&self) -> PathBuf {
+        self.root.join("outputs").join("masters")
     }
 
     /// 声音资产根目录。
@@ -252,6 +258,7 @@ mod tests {
         assert_eq!(layout.cover_jobs_root(), root.join("work").join("cover"));
         assert_eq!(layout.draft_dir(), root.join("outputs").join("draft"));
         assert_eq!(layout.final_output_dir(), root.join("outputs").join("final"));
+        assert_eq!(layout.masters_dir(), root.join("outputs").join("masters"));
         assert_eq!(layout.assets_root(), root.join("models"));
         assert_eq!(
             layout.weights_dir("harrison"),

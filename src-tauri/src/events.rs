@@ -6,6 +6,20 @@ use tokio::io::{AsyncBufReadExt, BufReader, AsyncSeekExt};
 use crate::utils::kill_orphan_multiprocessing;
 use crate::workspace_layout::WorkspaceLayout;
 
+/// 训练启动标记：每次 `train_model` 启动前都会向 train.log 写入这一行。
+pub(crate) const TRAIN_LAUNCH_MARKER: &str = "[backend] training process launching...";
+
+/// 只保留最后一次启动标记之后的日志内容。
+///
+/// 训练是追加写同一个 train.log 的：如果重新开始训练后本轮日志还很少，
+/// 直接扫描整个文件会把上一轮残留的 Traceback / Killed 当成本轮异常。
+pub(crate) fn train_log_since_launch(content: &str) -> &str {
+    match content.rfind(TRAIN_LAUNCH_MARKER) {
+        Some(pos) => content[pos + TRAIN_LAUNCH_MARKER.len()..].trim_start_matches('\n'),
+        None => content,
+    }
+}
+
 fn parse_duration_to_secs(dur: &str) -> f64 {
     let parts: Vec<&str> = dur.split(':').collect();
     if parts.len() == 3 {
@@ -262,7 +276,9 @@ pub async fn stream_train_progress(
             no_change_count += 1;
             if no_change_count == 1 && last_epoch > 0 && last_epoch < total_epoch {
                 if let Ok(content) = tokio::fs::read_to_string(&train_log_path).await {
-                    let tail_lines: Vec<&str> = content.lines().rev().take(50).collect();
+                    // 只看本次启动标记之后的内容，避免上一轮残留的 Traceback 被当成这一轮的异常
+                    let after_marker = train_log_since_launch(&content);
+                    let tail_lines: Vec<&str> = after_marker.lines().rev().take(50).collect();
                     for kw in &error_keywords {
                         if let Some(line) = tail_lines.iter().find(|l| l.contains(kw)) {
                             let _ = app.emit(&event_id, serde_json::json!({
@@ -299,4 +315,36 @@ pub async fn stream_train_progress(
         }
     }
     tokio::task::spawn_blocking(kill_orphan_multiprocessing);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn train_log_since_launch_ignores_previous_run_traceback() {
+        let log = concat!(
+            "[backend] training process launching...\n",
+            "Traceback (most recent call last):\n",
+            "RuntimeError: CUDA out of memory\n",
+            "[backend] training process launching...\n",
+            "Epoch: 1 loss_disc=1.2\n"
+        );
+        let relevant = train_log_since_launch(log);
+        assert!(!relevant.contains("Traceback"));
+        assert!(!relevant.contains("RuntimeError"));
+        assert!(relevant.contains("Epoch: 1"));
+    }
+
+    #[test]
+    fn train_log_since_launch_without_marker_keeps_full_content() {
+        let log = "Epoch: 1 loss_disc=1.2\n";
+        assert_eq!(train_log_since_launch(log), log);
+    }
+
+    #[test]
+    fn train_log_since_launch_only_has_new_marker_line() {
+        let log = "[backend] training process launching...\n";
+        assert_eq!(train_log_since_launch(log), "");
+    }
 }

@@ -136,7 +136,7 @@ export const TrainModelStep = ({
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
-          message={t('trainStep.features_reclaimed_msg')}
+          title={t('trainStep.features_reclaimed_msg')}
           description={
             <Button
               size="small"
@@ -157,7 +157,7 @@ export const TrainModelStep = ({
           type={featuresStatus === 'done' ? 'success' : 'warning'}
           showIcon
           style={{ marginBottom: 16 }}
-          message={featuresStatus === 'done' ? t('trainStep.features_done_msg') : t('trainStep.step_required', { n: 3, stage: t('trainStep.feature_extract') })}
+          title={featuresStatus === 'done' ? t('trainStep.features_done_msg') : t('trainStep.step_required', { n: 3, stage: t('trainStep.feature_extract') })}
         />
       )}
 
@@ -166,9 +166,9 @@ export const TrainModelStep = ({
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
-          message={missingPretrained.some((p) => p.exists) ? t('trainStep.pretrained_broken_title') : t('trainStep.pretrained_missing_title', { sr: config.sr })}
+          title={missingPretrained.some((p) => p.exists) ? t('trainStep.pretrained_broken_title') : t('trainStep.pretrained_missing_title', { sr: config.sr })}
           description={
-            <Space direction="vertical" size={8} style={{ width: '100%' }}>
+            <Space orientation="vertical" size={8} style={{ width: '100%' }}>
               <Text style={{ fontSize: 12 }}>
                 {t('trainStep.pretrained_missing_desc', {
                   ids: missingPretrained.map((p) => p.id).join('、'),
@@ -216,24 +216,32 @@ export const TrainModelStep = ({
         </Text>
       )}
 
-      <Collapse ghost style={{ marginTop: 8 }}>
-        <Collapse.Panel header={t('trainStep.advanced_settings')} key="advanced">
-          <Row gutter={[24, 16]}>
-            <Col span={12}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Text>{t('trainStep.save_latest_only')}</Text>
-                <Switch checked={config.ifSaveLatest} onChange={(checked) => onConfigChange({ ifSaveLatest: checked })} disabled={featuresStatus !== 'done' || running} />
-              </div>
-            </Col>
-            <Col span={12}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Text>{t('trainStep.save_every_weights')}</Text>
-                <Switch checked={config.ifSaveEveryWeights} onChange={(checked) => onConfigChange({ ifSaveEveryWeights: checked })} disabled={featuresStatus !== 'done' || running} />
-              </div>
-            </Col>
-          </Row>
-        </Collapse.Panel>
-      </Collapse>
+      <Collapse
+        ghost
+        style={{ marginTop: 8 }}
+        items={[
+          {
+            key: 'advanced',
+            label: t('trainStep.advanced_settings'),
+            children: (
+              <Row gutter={[24, 16]}>
+                <Col span={12}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Text>{t('trainStep.save_latest_only')}</Text>
+                    <Switch checked={config.ifSaveLatest} onChange={(checked) => onConfigChange({ ifSaveLatest: checked })} disabled={featuresStatus !== 'done' || running} />
+                  </div>
+                </Col>
+                <Col span={12}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Text>{t('trainStep.save_every_weights')}</Text>
+                    <Switch checked={config.ifSaveEveryWeights} onChange={(checked) => onConfigChange({ ifSaveEveryWeights: checked })} disabled={featuresStatus !== 'done' || running} />
+                  </div>
+                </Col>
+              </Row>
+            ),
+          },
+        ]}
+      />
       <Divider style={{ margin: '12px 0' }} />
       <Row justify="space-between" align="middle">
         <Col>

@@ -145,6 +145,7 @@ pub fn get_current_cover_path() -> String {
 }
 
 /// 清除当前歌曲路径信息
+#[allow(dead_code)]
 pub fn clear_current_song_paths() {
     if let Ok(mut guard) = CURRENT_INSTRUMENTAL_PATH.lock() {
         guard.clear();

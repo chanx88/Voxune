@@ -11,7 +11,7 @@ use serde::Serialize;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, State};
 use tokio::time::timeout;
 
 use crate::gpu::{self, GpuInfo};

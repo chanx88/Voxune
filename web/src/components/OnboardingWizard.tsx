@@ -136,7 +136,7 @@ export default function OnboardingWizard() {
   const items = baseModels.filter((m) => REQUIRED_BASE.includes(m.id))
 
   return (
-    <Modal open centered footer={null} closable={false} maskClosable={false} keyboard={false} width={640}>
+    <Modal open centered footer={null} closable={false} mask={{ closable: false }} keyboard={false} width={640}>
       {step === 0 ? (
           <Space orientation="vertical" size={18} style={{ width: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -224,7 +224,7 @@ export default function OnboardingWizard() {
                   </div>
                 </Space>
 
-                <Alert type="info" showIcon message={t('wizard.prepare_note')} description={t('wizard.prepare_note_desc')} />
+                <Alert type="info" showIcon title={t('wizard.prepare_note')} description={t('wizard.prepare_note_desc')} />
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                   <Button type="text" onClick={() => finish()}>

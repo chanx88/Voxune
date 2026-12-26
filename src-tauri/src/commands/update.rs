@@ -2,7 +2,6 @@
 
 use serde::Serialize;
 use std::time::Duration;
-use tauri::Manager;
 
 const RELEASES_API: &str = "https://api.github.com/repos/Harrison-Yuan/Voxril/releases/latest";
 const RELEASES_PAGE: &str = "https://github.com/Harrison-Yuan/Voxril/releases";

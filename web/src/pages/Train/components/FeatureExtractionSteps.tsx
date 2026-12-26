@@ -52,7 +52,7 @@ export const FeatureExtractionSteps = ({
       }
       size="small"
     >
-      {!preprocessDone && <Alert type="warning" showIcon style={{ marginBottom: 16 }} message={t('trainStep.step_required', { n: 2, stage: t('train.preprocess') })} />}
+      {!preprocessDone && <Alert type="warning" showIcon style={{ marginBottom: 16 }} title={t('trainStep.step_required', { n: 2, stage: t('train.preprocess') })} />}
 
       {/* F0 Extraction */}
       {ifF0 && (
@@ -125,7 +125,7 @@ export const FeatureExtractionSteps = ({
         </Button>
       </div>
 
-      {f0Done && audioStatus === 'done' && <Alert type="success" showIcon style={{ marginTop: 12 }} message={t('trainStep.features_done_msg')} />}
+      {f0Done && audioStatus === 'done' && <Alert type="success" showIcon style={{ marginTop: 12 }} title={t('trainStep.features_done_msg')} />}
     </Card>
   )
 }

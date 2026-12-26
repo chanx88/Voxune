@@ -8,7 +8,7 @@ use crate::utils::kill_orphan_multiprocessing;
 use crate::workspace_layout::WorkspaceLayout;
 use serde::{Deserialize, Serialize};
 use tauri::{Emitter, State};
-use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
+use tokio::io::{AsyncBufReadExt, BufReader};
 use std::process::Stdio;
 
 #[derive(Debug, Serialize, Deserialize)]

@@ -1237,7 +1237,7 @@ export default function TrainV2Page() {
         </Text>
       </div>
 
-      <Alert type="info" showIcon message={t('train.flow_alert_title')} description={t('train.flow_alert_desc')} />
+      <Alert type="info" showIcon title={t('train.flow_alert_title')} description={t('train.flow_alert_desc')} />
 
       <RecordStep
         config={config}

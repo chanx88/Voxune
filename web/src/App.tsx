@@ -44,6 +44,24 @@ function AppInner() {
   const { lang } = useI18n()
   const resolvedTheme = useThemeStore((s) => s.resolved)
   const palette = resolvedTheme === 'dark' ? darkThemePalette : lightThemePalette
+  const antdTheme = {
+    algorithm: resolvedTheme === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
+    token: getAntdTokens(palette),
+    components: getAntdComponentTokens(palette),
+  }
+
+  // 静态方法（message.xxx / Modal.confirm）不经过 React 树，拿不到 ConfigProvider 的
+  // 主题与语言；注册 holderRender 后它们也会套用当前主题/语言，且 antd 的
+  // “Static function can not consume context” 开发警告随之消除。
+  useEffect(() => {
+    ConfigProvider.config({
+      holderRender: (children) => (
+        <ConfigProvider locale={antdLocales[lang]} theme={antdTheme}>
+          {children}
+        </ConfigProvider>
+      ),
+    })
+  }, [lang, resolvedTheme])
 
   useEffect(() => {
     initThemeSync()
@@ -60,14 +78,7 @@ function AppInner() {
   }, [])
 
   return (
-    <ConfigProvider
-      locale={antdLocales[lang]}
-      theme={{
-        algorithm: resolvedTheme === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
-        token: getAntdTokens(palette),
-        components: getAntdComponentTokens(palette),
-      }}
-    >
+    <ConfigProvider locale={antdLocales[lang]} theme={antdTheme}>
       <BrowserRouter>
         <TauriEventRouter />
         <Routes>

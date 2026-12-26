@@ -551,7 +551,7 @@ export default function ModelsPage() {
           const modelId = record.key.replace('base-', '')
           const dlItem = getDownloadItem(modelId)
           return (
-            <Space direction="vertical" size={4} style={{ width: '100%' }}>
+            <Space orientation="vertical" size={4} style={{ width: '100%' }}>
               <Button size="small" type="primary" icon={<CloudDownloadOutlined />} loading={isDownloading(modelId)} onClick={() => handleDownloadBase(modelId)}>
                 {isDownloading(modelId) ? t('models.status_downloading') : t('common.download')}
               </Button>
@@ -629,7 +629,7 @@ export default function ModelsPage() {
         }}
       >
         {storagePaths.length > 0 ? (
-          <Space direction="vertical" size={2}>
+          <Space orientation="vertical" size={2}>
             {storagePaths.map((p, i) => (
               <Text key={i} code style={{ fontSize: 12 }}>
                 {p}
@@ -643,7 +643,7 @@ export default function ModelsPage() {
 
       {/* GPU 加速（CUDA 版 PyTorch）：有 N 卡但装的是 CPU 版时提示安装 */}
       {gpu && gpu.probe_failed && (
-        <Alert type="warning" showIcon message={t('gpu.probe_failed')} />
+        <Alert type="warning" showIcon title={t('gpu.probe_failed')} />
       )}
       {gpu && gpu.gpus.length > 0 &&
         (gpu.torch_backend === 'cuda' ? (
@@ -651,7 +651,7 @@ export default function ModelsPage() {
             type="success"
             showIcon
             icon={<ThunderboltOutlined />}
-            message={t('gpu.enabled_title')}
+            title={t('gpu.enabled_title')}
             description={t('gpu.enabled_desc', {
               name: gpu.gpus[0].name,
               vram: Math.round((gpu.gpus[0].total_mib || 0) / 1024),
@@ -662,7 +662,7 @@ export default function ModelsPage() {
             type="info"
             showIcon
             icon={<ThunderboltOutlined />}
-            message={t('gpu.available_title', { name: gpu.gpus[0].name })}
+            title={t('gpu.available_title', { name: gpu.gpus[0].name })}
             description={
               <Space orientation="vertical" size={2}>
                 <Text style={{ fontSize: 12 }}>{t('gpu.available_desc')}</Text>
@@ -707,7 +707,7 @@ export default function ModelsPage() {
         <Alert
           type="warning"
           showIcon
-          message={t('models.missing_alert')}
+          title={t('models.missing_alert')}
           description={`${t('models.missing_desc')}${t('models.missing_impact')}`}
           action={
             <Button
@@ -759,7 +759,7 @@ export default function ModelsPage() {
       </div>
 
       {/* Import modal */}
-      <Modal title={t('models.import_voice')} open={isImportVisible} onCancel={() => !importing && setIsImportVisible(false)} footer={null} maskClosable={!importing} closable={!importing}>
+      <Modal title={t('models.import_voice')} open={isImportVisible} onCancel={() => !importing && setIsImportVisible(false)} footer={null} mask={{ closable: !importing }} closable={!importing}>
         <Space orientation="vertical" size="middle" style={{ width: '100%', marginTop: 16 }}>
           <div>
             <div style={{ marginBottom: 8 }}>

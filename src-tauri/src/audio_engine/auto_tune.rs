@@ -186,11 +186,13 @@ impl KeyDetector {
     }
 
     /// 获取当前检测到的调性（最近一次 detect 的结果）
+    #[allow(dead_code)]
     pub fn key(&self) -> DetectedKey {
         self.current_key
     }
 
     /// 重置（换歌时调用）
+    #[allow(dead_code)]
     pub fn reset(&mut self) {
         self.histogram = [0.0; 12];
         self.f0_count = 0;
@@ -332,6 +334,7 @@ impl KeyDetector {
 pub struct AutoTune {
     key_detector: KeyDetector,
     /// 当前修正用的 F0 倍率 (平滑追赶中)
+    #[allow(dead_code)]
     current_ratio: f32,
     /// 上次检测到的调性
     current_key: DetectedKey,
@@ -455,6 +458,7 @@ impl AutoTune {
     }
 
     /// 换歌时重置状态
+    #[allow(dead_code)]
     pub fn reset(&mut self) {
         self.key_detector.reset();
         self.current_ratio = 1.0;

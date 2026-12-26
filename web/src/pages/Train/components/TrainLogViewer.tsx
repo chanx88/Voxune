@@ -46,8 +46,8 @@ export const TrainLogViewer = ({ log, status, logStreamStatus, running }: TrainL
       }
     >
       <LogViewer content={log} height={280} />
-      {status === 'error' && <Alert type="error" message={t('trainStep.exec_failed')} style={{ marginTop: 8 }} />}
-      {status === 'finish' && <Alert type="success" message={t('status.success')} style={{ marginTop: 8 }} />}
+      {status === 'error' && <Alert type="error" title={t('trainStep.exec_failed')} style={{ marginTop: 8 }} />}
+      {status === 'finish' && <Alert type="success" title={t('status.success')} style={{ marginTop: 8 }} />}
     </Card>
   )
 }

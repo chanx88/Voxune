@@ -340,19 +340,19 @@ export default function CoverPage() {
               </Button>
             </Col>
           </Row>
-          {songPath && <Alert type="info" showIcon message={songName} style={{ fontSize: 12 }} />}
+          {songPath && <Alert type="info" showIcon title={songName} style={{ fontSize: 12 }} />}
           {songPath && lyricPath && (
             <Alert
               type="success"
               showIcon
               icon={<FileTextOutlined />}
-              message={t('cover.lyric_attached', { name: lyricPath.split(/[\\/]/).pop() || lyricPath })}
+              title={t('cover.lyric_attached', { name: lyricPath.split(/[\\/]/).pop() || lyricPath })}
               description={t('cover.lyric_linked')}
               style={{ fontSize: 12 }}
             />
           )}
           {songPath && !lyricPath && fromLibrary && (
-            <Alert type="warning" showIcon message={t('cover.lyric_none_warn')} style={{ fontSize: 12 }} />
+            <Alert type="warning" showIcon title={t('cover.lyric_none_warn')} style={{ fontSize: 12 }} />
           )}
           <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>{t('cover.default_params_hint', { voice: selectedVoice?.voice || t('cover.this_voice') })}</div>
         </div>
@@ -372,7 +372,7 @@ export default function CoverPage() {
         {running ? t('cover.generating') : t('cover.generate')}
       </Button>
 
-      {error && <Alert type="error" showIcon message={t('cover.failed')} description={error} />}
+      {error && <Alert type="error" showIcon title={t('cover.failed')} description={error} />}
 
       {(running || log) && (
         <div className="ant-card animate-fade-in" style={{ padding: 0 }}>
@@ -402,7 +402,7 @@ export default function CoverPage() {
                 percent={Math.round(overallPercent)}
                 status={error ? 'exception' : stage === 'done' ? 'success' : 'active'}
                 strokeColor={{ '0%': '#7c3aed', '100%': '#a78bfa' }}
-                trailColor="var(--color-bg-hover)"
+                railColor="var(--color-bg-hover)"
               />
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontSize: 12, color: 'var(--color-text-tertiary)' }}>
                 <span>
@@ -465,7 +465,7 @@ export default function CoverPage() {
                 type="success"
                 showIcon
                 icon={<FileTextOutlined />}
-                message={t('cover.lyric_linked')}
+                title={t('cover.lyric_linked')}
                 style={{ fontSize: 12 }}
               />
             )}
@@ -518,7 +518,7 @@ export default function CoverPage() {
       {/* 语音转换的作品列表：与「语音转换」页共用同一份成品库数据 */}
       <OutputLibrary onlyWorks refreshToken={result?.mixed_path || ''} title={t('library.works_title')} />
 
-      <Drawer title={selectedVoice ? t('cover.settings_with_voice', { voice: selectedVoice.voice }) : t('cover.settings')} open={settingsOpen} onClose={closeSettings} width={380} destroyOnClose>
+      <Drawer title={selectedVoice ? t('cover.settings_with_voice', { voice: selectedVoice.voice }) : t('cover.settings')} open={settingsOpen} onClose={closeSettings} size={380} destroyOnHidden>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <div>
             <div style={lbl}>{t('cover.presets')}</div>

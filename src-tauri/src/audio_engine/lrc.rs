@@ -146,6 +146,7 @@ impl LrcData {
     }
 
     /// 生成标准 LRC 文本
+    #[allow(dead_code)]
     pub fn to_lrc_text(&self) -> String {
         let mut out = String::new();
         for line in &self.lines {

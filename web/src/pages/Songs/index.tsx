@@ -158,7 +158,7 @@ function LyricsSearchDialog({
   }
 
   return (
-    <Modal open={visible} title={t('songs.lyrics_search_title')} onCancel={onClose} footer={null} width={560} destroyOnClose>
+    <Modal open={visible} title={t('songs.lyrics_search_title')} onCancel={onClose} footer={null} width={560} destroyOnHidden>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)' }}>{t('songs.lyrics_search_hint')}</div>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -288,7 +288,7 @@ function TaskList({
                       size="small"
                       status="active"
                       showInfo={task.status !== 'queued'}
-                      trailColor="var(--color-bg-hover)"
+                      railColor="var(--color-bg-hover)"
                     />
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontSize: 12, color: 'var(--color-text-tertiary)' }}>
                       <span>{task.message || t('songs.task_queued_hint')}</span>
@@ -834,7 +834,7 @@ export default function SongsPage() {
         </div>
       </div>
 
-      {error && view === 'search' && <Alert type="error" showIcon message={t('songs.search_failed', { msg: error })} />}
+      {error && view === 'search' && <Alert type="error" showIcon title={t('songs.search_failed', { msg: error })} />}
 
       {playing && (
         <div className="ant-card animate-fade-in" style={{ padding: 0 }}>
@@ -970,7 +970,7 @@ export default function SongsPage() {
             </Button>
           </div>
 
-          <Alert type="info" showIcon message={t('songs.search_hint')} style={{ fontSize: 12 }} />
+          <Alert type="info" showIcon title={t('songs.search_hint')} style={{ fontSize: 12 }} />
 
           {searching ? (
             <div className="ant-card" style={{ padding: 48, textAlign: 'center' }}>
@@ -1013,7 +1013,7 @@ export default function SongsPage() {
             <span>{t('songs.detail_title')}</span>
           </div>
         }
-        destroyOnClose
+        destroyOnHidden
       >
         {detail && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -1134,7 +1134,7 @@ export default function SongsPage() {
             <Alert
               type={detail.lyric_status === 'missing' ? 'warning' : 'success'}
               showIcon
-              message={detail.lyric_status === 'missing' ? t('songs.lyrics_auto_link_hint_none') : t('songs.lyrics_auto_link_hint')}
+              title={detail.lyric_status === 'missing' ? t('songs.lyrics_auto_link_hint_none') : t('songs.lyrics_auto_link_hint')}
               style={{ fontSize: 12 }}
             />
           </div>
@@ -1150,7 +1150,7 @@ export default function SongsPage() {
         okText={t('songs.delete_ok')}
         okButtonProps={{ danger: true, loading: deleting }}
         cancelText={t('common.cancel')}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>

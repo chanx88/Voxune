@@ -190,6 +190,7 @@ impl VoiceStateDetector {
         (var.sqrt() / mean).min(1.0) // 归一化变异系数
     }
 
+    #[allow(dead_code)]
     pub fn current_state(&self) -> VoiceState {
         self.state
     }

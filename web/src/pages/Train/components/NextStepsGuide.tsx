@@ -8,7 +8,7 @@ export const NextStepsGuide = () => {
   const { t } = useI18n()
   return (
     <Card size="small" title={t('trainStep.next_steps_title')}>
-      <Space direction="vertical" size="small">
+      <Space orientation="vertical" size="small">
         <Text>{t('trainStep.next_step1')}</Text>
         <Text>{t('trainStep.next_step2')}</Text>
         <Text>{t('trainStep.next_step3')}</Text>

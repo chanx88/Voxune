@@ -358,9 +358,9 @@ export const RecordStep = ({
           type="success"
           showIcon
           icon={<CheckCircleOutlined />}
-          message={t('trainStep.trainset_configured')}
+          title={t('trainStep.trainset_configured')}
           description={
-            <Space direction="vertical" size={2}>
+            <Space orientation="vertical" size={2}>
               <Text style={{ fontSize: 12 }}>{t('trainStep.current_path', { path: config.trainsetDir })}</Text>
               {takes && takes.count > 0 ? (
                 <Text type="secondary" style={{ fontSize: 12 }}>
@@ -375,7 +375,7 @@ export const RecordStep = ({
           }
         />
       ) : (
-        <Alert type="warning" showIcon message={t('trainStep.record_pending')} description={t('trainStep.record_requirement')} />
+        <Alert type="warning" showIcon title={t('trainStep.record_pending')} description={t('trainStep.record_requirement')} />
       )}
 
       <div style={dropBarStyle}>

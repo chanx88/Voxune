@@ -115,7 +115,7 @@ export default function UVRPage() {
         </div>
       </div>
 
-      <Alert type="info" showIcon message={t('uvr.usage')} description="" />
+      <Alert type="info" showIcon title={t('uvr.usage')} description="" />
 
       <Row gutter={16}>
         <Col span={14}>
@@ -137,40 +137,37 @@ export default function UVRPage() {
                     listHeight={400}
                   />
                 </Form.Item>
-                <Form.Item label={t('uvr.source')} name="inputPath" rules={[{ required: true }]}>
-                  <Input
-                    placeholder={t('common.select')}
-                    readOnly
-                    addonAfter={
-                      <Space size={0}>
-                        <Button type="link" size="small" icon={<FileOutlined />} onClick={selectSong}>
-                          {t('common.select')}
-                        </Button>
-                        <Button type="link" size="small" icon={<FolderOpenOutlined />} onClick={() => selectFolder('inputPath', t('common.select'))}>
-                          {t('common.browse')}
-                        </Button>
-                      </Space>
-                    }
-                  />
+                <Form.Item label={t('uvr.source')} required>
+                  <Space.Compact style={{ width: '100%' }}>
+                    <Form.Item name="inputPath" noStyle rules={[{ required: true }]}>
+                      <Input placeholder={t('common.select')} readOnly />
+                    </Form.Item>
+                    <Button icon={<FileOutlined />} onClick={selectSong}>
+                      {t('common.select')}
+                    </Button>
+                    <Button icon={<FolderOpenOutlined />} onClick={() => selectFolder('inputPath', t('common.select'))}>
+                      {t('common.browse')}
+                    </Button>
+                  </Space.Compact>
                 </Form.Item>
                 {selectedSongPath && (
                   <Alert
                     type="info"
                     showIcon
                     style={{ marginBottom: 18, marginTop: -10 }}
-                    message={t('uvr.single_mode')}
+                    title={t('uvr.single_mode')}
                     description={<span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', wordBreak: 'break-all' }}>{selectedSongPath}</span>}
                   />
                 )}
-                <Form.Item label={t('uvr.output_dir')} name="outputDir">
-                  <Input
-                    placeholder={datasetsRoot ? t('uvr.output_dir_default', { path: `${datasetsRoot}/` }) : t('uvr.output_dir_placeholder')}
-                    addonAfter={
-                      <Button type="link" size="small" icon={<FolderOpenOutlined />} onClick={() => selectFolder('outputDir', t('common.browse'))}>
-                        {t('common.browse')}
-                      </Button>
-                    }
-                  />
+                <Form.Item label={t('uvr.output_dir')}>
+                  <Space.Compact style={{ width: '100%' }}>
+                    <Form.Item name="outputDir" noStyle>
+                      <Input placeholder={datasetsRoot ? t('uvr.output_dir_default', { path: `${datasetsRoot}/` }) : t('uvr.output_dir_placeholder')} />
+                    </Form.Item>
+                    <Button icon={<FolderOpenOutlined />} onClick={() => selectFolder('outputDir', t('common.browse'))}>
+                      {t('common.browse')}
+                    </Button>
+                  </Space.Compact>
                 </Form.Item>
                 <Form.Item label={t('uvr.output_format')} name="format">
                   <Select
@@ -223,7 +220,7 @@ export default function UVRPage() {
           <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
             {loading && (
               <div>
-                <Progress percent={progressPercent} status={progressPercent === 100 ? 'success' : 'active'} strokeColor={{ '0%': '#7c3aed', '100%': '#a78bfa' }} trailColor="var(--color-bg-hover)" />
+                <Progress percent={progressPercent} status={progressPercent === 100 ? 'success' : 'active'} strokeColor={{ '0%': '#7c3aed', '100%': '#a78bfa' }} railColor="var(--color-bg-hover)" />
                 <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', marginTop: 4 }}>
                   {progressStep === 'file'
                     ? t('uvr.progress_file', { cur: progressCurrent, total: progressTotal })
@@ -249,7 +246,7 @@ export default function UVRPage() {
             }
           />
           <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <Alert type={result.ok ? 'success' : 'warning'} showIcon message={result.ok ? t('uvr.result_detected') : t('uvr.result_missing')} />
+            <Alert type={result.ok ? 'success' : 'warning'} showIcon title={result.ok ? t('uvr.result_detected') : t('uvr.result_missing')} />
             {[
               { label: t('uvr.vocal_dir'), value: result.vocalDir, files: result.vocalFiles },
               { label: t('uvr.instrument_dir'), value: result.instrumentDir, files: result.instrumentFiles },

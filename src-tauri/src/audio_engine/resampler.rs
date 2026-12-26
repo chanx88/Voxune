@@ -73,6 +73,7 @@ impl StreamResampler {
     }
 
     /// 已缓冲、尚未被取走的输出帧数
+    #[allow(dead_code)]
     pub fn pending_len(&self) -> usize {
         self.pending.len()
     }

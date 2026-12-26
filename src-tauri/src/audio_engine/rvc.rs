@@ -1,5 +1,9 @@
 //! VocalBoost Phase 3 — ONNX 推理引擎 (F0 强制注入)
 //!
+//! 注：`InferCore` 等离线 RVC 换声实现目前尚未接入直播链路（直播只走修音），
+//! 但属于保留能力，故整文件放行 dead_code 警告。
+#![allow(dead_code)]
+//!
 //! # 架构
 //!
 //! 1. 加载 ContentVec ONNX (16kHz → 768d 特征)
@@ -845,7 +849,7 @@ impl InferCore {
         let mut seed = 12345u32;
         let mut rand = || -> f32 {
             seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
-            (seed as f32) / (std::u32::MAX as f32)
+            (seed as f32) / (u32::MAX as f32)
         };
         // Box-Muller 生成均值为 0、方差为 1 的高斯噪声，消除电音并找回呼吸感
         for i in (0..noise_cache.len()).step_by(2) {
@@ -864,7 +868,6 @@ impl InferCore {
         // 运行时不再调用 Python。缓存缺失或残损则直接报错。
         let mut big_npy: Vec<f32> = Vec::new();
         let mut index_dim: usize = 0;
-        let mut ivf: Option<IVFSearcher> = None;
 
         if index_path.is_empty() || !Path::new(index_path).exists() {
             return Err(format!("index 文件不存在: {}", index_path));
@@ -952,7 +955,7 @@ impl InferCore {
         };
         eprintln!("[RVC] ✅ IVF 加载: {} centroids, {} vectors",
             ncent, ivf_searcher.bucket_labels.len());
-        ivf = Some(ivf_searcher);
+        let ivf = Some(ivf_searcher);
 
         Ok(Self {
             content_vec: cv,

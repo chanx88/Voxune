@@ -39,6 +39,7 @@ use tauri::Emitter;
 pub static F0_UP_KEY: AtomicI32 = AtomicI32::new(0);
 
 // 原生 RVC 换声链路的特征检索融合度（直播链路不做换声，当前恒为 0）
+#[allow(dead_code)]
 pub static INDEX_RATE: AtomicU32 = AtomicU32::new(0);
 
 // 麦克风静音标志 true=静音，前端通过 set_mic_mute 命令写入
@@ -92,6 +93,7 @@ pub(crate) fn push_ringbuf_with_latency_cap(
     push_ringbuf(prod, &data[..allow])
 }
 
+#[allow(dead_code)]
 pub(crate) fn keep_recent_samples(buf: &mut Vec<f32>, max_len: usize) {
     if buf.len() > max_len {
         let drop_len = buf.len() - max_len;

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Form, Select, Slider, Button, Progress, Row, Col, Alert, message, Input, Collapse, Modal, List } from 'antd'
+import { Form, Select, Slider, Button, Progress, Row, Col, Alert, message, Input, Collapse, Modal, List, Space } from 'antd'
 import { UploadOutlined, SoundOutlined, MergeOutlined, StopOutlined } from '@ant-design/icons'
 import LogViewer from '../../components/LogViewer'
 import { OutputLibrary } from '../../components/OutputLibrary'
@@ -112,7 +112,7 @@ export default function InferPage() {
                     <Button icon={<UploadOutlined />} onClick={s.selectSource} block>
                       {s.sourcePath ? t('infer.change_audio') : t('infer.source_audio')}
                     </Button>
-                    {s.sourcePath && <Alert type="info" showIcon message={s.sourceName || s.sourcePath} style={{ fontSize: 12 }} />}
+                    {s.sourcePath && <Alert type="info" showIcon title={s.sourceName || s.sourcePath} style={{ fontSize: 12 }} />}
                   </div>
                 </Form.Item>
                 <Form.Item label={t('infer.transpose_semitone', { value: s.fv.transpose ?? 0 })} name="transpose">
@@ -210,7 +210,7 @@ export default function InferPage() {
           <SectionHeader>{t('infer.progress')}</SectionHeader>
           <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div>
-              <Progress percent={s.pct} status={s.pct === 100 ? 'success' : 'active'} strokeColor={{ '0%': '#7c3aed', '100%': '#a78bfa' }} trailColor="var(--color-bg-hover)" />
+              <Progress percent={s.pct} status={s.pct === 100 ? 'success' : 'active'} strokeColor={{ '0%': '#7c3aed', '100%': '#a78bfa' }} railColor="var(--color-bg-hover)" />
               <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', marginTop: 4 }}>{s.tot > 1 ? t('infer.segment', { cur: s.cur, tot: s.tot }) : t('common.running')}</div>
             </div>
             <LogViewer content={s.log} height={120} />
@@ -231,7 +231,7 @@ export default function InferPage() {
         <Alert
           type="success"
           showIcon
-          message={t('infer.done')}
+          title={t('infer.done')}
           description={
             <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 2 }}>
               <span>
@@ -260,36 +260,32 @@ export default function InferPage() {
               <Form form={s.mergeForm} layout="vertical" initialValues={{ vocalGain: 0 }}>
                 <Row gutter={16}>
                   <Col span={12}>
-                    <Form.Item label={t('infer.new_vocal')} name="vocalPath">
-                      <Input
-                        readOnly
-                        placeholder={t('infer.vocal_auto_fill')}
-                        addonAfter={
-                          <Button type="link" size="small" onClick={() => s.selectMerge('vocalPath', t('infer.select_vocal'))}>
-                            {t('common.browse')}
-                          </Button>
-                        }
-                      />
+                    <Form.Item label={t('infer.new_vocal')}>
+                      <Space.Compact style={{ width: '100%' }}>
+                        <Form.Item name="vocalPath" noStyle>
+                          <Input readOnly placeholder={t('infer.vocal_auto_fill')} />
+                        </Form.Item>
+                        <Button onClick={() => s.selectMerge('vocalPath', t('infer.select_vocal'))}>
+                          {t('common.browse')}
+                        </Button>
+                      </Space.Compact>
                     </Form.Item>
                   </Col>
                   <Col span={12}>
-                    <Form.Item label={t('infer.accompaniment')} name="instrumentalPath">
-                      <Input
-                        readOnly
-                        placeholder={t('infer.instrumental_auto_detect')}
-                        addonAfter={
-                          <span style={{ display: 'flex' }}>
-                            {s.workspaceRoot && (
-                              <Button type="link" size="small" onClick={s.quickInstrumental}>
-                                {t('infer.quick')}
-                              </Button>
-                            )}
-                            <Button type="link" size="small" onClick={() => s.selectMerge('instrumentalPath', t('infer.select_accompaniment'))}>
-                              {t('common.browse')}
-                            </Button>
-                          </span>
-                        }
-                      />
+                    <Form.Item label={t('infer.accompaniment')}>
+                      <Space.Compact style={{ width: '100%' }}>
+                        <Form.Item name="instrumentalPath" noStyle>
+                          <Input readOnly placeholder={t('infer.instrumental_auto_detect')} />
+                        </Form.Item>
+                        {s.workspaceRoot && (
+                          <Button onClick={s.quickInstrumental}>
+                            {t('infer.quick')}
+                          </Button>
+                        )}
+                        <Button onClick={() => s.selectMerge('instrumentalPath', t('infer.select_accompaniment'))}>
+                          {t('common.browse')}
+                        </Button>
+                      </Space.Compact>
                     </Form.Item>
                   </Col>
                 </Row>
@@ -304,7 +300,7 @@ export default function InferPage() {
                   {t('infer.merge')}
                 </Button>
                 {s.mergeOutputPath && (
-                  <Alert style={{ marginTop: 16 }} type="success" showIcon message={t('infer.merge_done')} description={<code style={{ fontSize: 12 }}>{s.mergeOutputPath}</code>} />
+                  <Alert style={{ marginTop: 16 }} type="success" showIcon title={t('infer.merge_done')} description={<code style={{ fontSize: 12 }}>{s.mergeOutputPath}</code>} />
                 )}
               </Form>
             ),

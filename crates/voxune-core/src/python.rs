@@ -210,6 +210,7 @@ impl PythonExecutor {
         cmd
     }
 
+    #[allow(dead_code)]
     fn build_native_command(&self, script_path: &str, args: Vec<String>) -> Command {
         let mut cmd = crate::platform::python_command(&self.python_cmd, 5);
         cmd.arg(script_path)

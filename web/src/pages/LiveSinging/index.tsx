@@ -131,7 +131,7 @@ export default function LiveSingingPage() {
           type="error"
           showIcon
           closable
-          message={t('live.start_failed')}
+          title={t('live.start_failed')}
           description={
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ flex: 1 }}>{startError}</span>
@@ -162,7 +162,7 @@ export default function LiveSingingPage() {
         type={connected ? 'success' : 'info'}
         showIcon
         icon={<AudioOutlined />}
-        message={connected ? t('live.engine_running') : t('live.engine_ready_desc')}
+        title={connected ? t('live.engine_running') : t('live.engine_ready_desc')}
         description={connected ? `${t('live.current_status')}: ${stateInfo.label} · ${t('live.engine_latency')} ${metrics.engine_load_ms.toFixed(1)}ms` : undefined}
       />
 
@@ -376,7 +376,7 @@ export default function LiveSingingPage() {
                       '50%': stateInfo.color,
                       '100%': metrics.state === 'singing' ? '#22c55e' : '#eab308',
                     }}
-                    trailColor="var(--color-bg-hover)"
+                    railColor="var(--color-bg-hover)"
                     size="small"
                     style={{ width: '100%' }}
                   />
@@ -396,7 +396,7 @@ export default function LiveSingingPage() {
                         value={metrics.engine_load_ms}
                         suffix="ms"
                         precision={1}
-                        valueStyle={{ fontSize: 16, color: metrics.engine_load_ms < 30 ? 'var(--color-success)' : 'var(--color-warning)' }}
+                        styles={{ content: { fontSize: 16, color: metrics.engine_load_ms < 30 ? 'var(--color-success)' : 'var(--color-warning)' } }}
                       />
                     </Card>
                     <Card size="small" variant="borderless" style={{ flex: 1, textAlign: 'center', background: 'var(--color-bg-base)' }}>
@@ -405,7 +405,7 @@ export default function LiveSingingPage() {
                         value={metrics.f0_continuity * 100}
                         suffix="%"
                         precision={0}
-                        valueStyle={{ fontSize: 16, color: metrics.f0_continuity > 0.6 ? 'var(--color-success)' : 'var(--color-text-tertiary)' }}
+                        styles={{ content: { fontSize: 16, color: metrics.f0_continuity > 0.6 ? 'var(--color-success)' : 'var(--color-text-tertiary)' } }}
                       />
                     </Card>
                     <Card size="small" variant="borderless" style={{ flex: 1, textAlign: 'center', background: 'var(--color-bg-base)' }}>

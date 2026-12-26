@@ -90,9 +90,9 @@ fn run_correction_relay(
     let mut smoothed_pitch_ratio: f32 = 1.0;
     let mut processed: usize = 0;
     let mut next_metric_at: usize = 0;
-    let mut last_metric_rms: f32 = 0.0;
-    let mut last_metric_f0: f32 = 0.0;
-    let mut last_metric_state: &str = "mute";
+    let mut last_metric_rms: f32;
+    let mut last_metric_f0: f32;
+    let mut last_metric_state: &str;
 
     eprintln!(
         "[修音] 就绪, FCPE={}, RMVPE={}",

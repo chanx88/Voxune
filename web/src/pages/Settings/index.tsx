@@ -755,7 +755,7 @@ export default function SettingsPage() {
         open={dataMigrateResult !== null}
         title={t('datadir.migrate_done')}
         closable={false}
-        maskClosable={false}
+        mask={{ closable: false }}
         keyboard={false}
         footer={[
           <Button key="restart" type="primary" icon={<ReloadOutlined />} onClick={() => void envApi.restart()}>

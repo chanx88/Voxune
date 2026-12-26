@@ -199,7 +199,7 @@ export default function AboutDialog() {
         </Descriptions>
 
         {info && info.accelerator === 'cpu' && (info.nvidia_gpus?.length ?? 0) > 0 && info.torch_cuda === false && (
-          <Alert type="info" showIcon message={t('about.gpu_available_title')} description={t('about.gpu_available_desc', { gpu: gpuText(info, t) })} />
+          <Alert type="info" showIcon title={t('about.gpu_available_title')} description={t('about.gpu_available_desc', { gpu: gpuText(info, t) })} />
         )}
 
         <Descriptions size="small" column={1} title={t('about.section_storage')} styles={{ label: { width: 104 } }}>

@@ -45,7 +45,7 @@ export const PreprocessStep = ({ config, status, running, canRun, usage, onConfi
           type="warning"
           showIcon
           style={{ marginBottom: 16 }}
-          message={t('trainStep.step_required', { n: 1, stage: t('trainStep.record_stage') })}
+          title={t('trainStep.step_required', { n: 1, stage: t('trainStep.record_stage') })}
           description={t('trainStep.record_requirement')}
         />
       )}
@@ -55,9 +55,9 @@ export const PreprocessStep = ({ config, status, running, canRun, usage, onConfi
           type="success"
           showIcon
           style={{ marginBottom: 16 }}
-          message={t('trainStep.trainset_configured')}
+          title={t('trainStep.trainset_configured')}
           description={
-            <Space direction="vertical" size={2}>
+            <Space orientation="vertical" size={2}>
               <Text style={{ fontSize: 12 }}>{t('trainStep.current_path', { path: config.trainsetDir })}</Text>
               <Text type="secondary" style={{ fontSize: 12 }}>
                 {t('trainStep.voice_label', { name: config.expDir })}

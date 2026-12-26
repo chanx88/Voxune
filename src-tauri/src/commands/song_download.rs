@@ -667,7 +667,7 @@ pub async fn start_song_download(
 
     // 同一首歌（同来源同 id）已有进行中的任务时直接复用，避免重复下载
     {
-        let mut table = task_table().lock().await;
+        let table = task_table().lock().await;
         if let Some(existing) = table.values().find(|t| {
             t.info.song_id == request.song_id
                 && t.info.source == request.source

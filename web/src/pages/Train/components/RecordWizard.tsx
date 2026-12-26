@@ -427,7 +427,7 @@ export function RecordWizard({ open, initialVoice, onClose, onFinish }: RecordWi
       title={t('record.title')}
       width={760}
       onCancel={handleClose}
-      maskClosable={false}
+      mask={{ closable: false }}
       footer={stepFooter}
     >
       <Paragraph type="secondary" style={{ marginTop: 0 }}>
@@ -450,7 +450,7 @@ export function RecordWizard({ open, initialVoice, onClose, onFinish }: RecordWi
         <Alert
           type="error"
           showIcon
-          message={error}
+          title={error}
           closable
           onClose={() => setError('')}
           style={{ marginBottom: 16 }}
@@ -490,19 +490,19 @@ export function RecordWizard({ open, initialVoice, onClose, onFinish }: RecordWi
             </Text>
           </div>
 
-          {devices.length === 0 && <Alert type="warning" showIcon message={t('record.no_device')} />}
+          {devices.length === 0 && <Alert type="warning" showIcon title={t('record.no_device')} />}
           {selectedDevice?.isVirtual && (
-            <Alert type="warning" showIcon message={t('record.virtual_warning')} />
+            <Alert type="warning" showIcon title={t('record.virtual_warning')} />
           )}
           {selectedDevice && selectedDevice.sampleRate > 0 && selectedDevice.sampleRate < 44100 && (
             <Alert
               type="warning"
               showIcon
-              message={t('record.sr_warning', { sr: selectedDevice.sampleRate })}
+              title={t('record.sr_warning', { sr: selectedDevice.sampleRate })}
             />
           )}
           {selectedDevice && looksLikeBluetooth(selectedDevice.name) && (
-            <Alert type="warning" showIcon message={t('record.bt_warning')} />
+            <Alert type="warning" showIcon title={t('record.bt_warning')} />
           )}
 
           <div>
@@ -531,7 +531,7 @@ export function RecordWizard({ open, initialVoice, onClose, onFinish }: RecordWi
                 style={{ marginTop: 8 }}
                 type={testStats.rmsDbfs <= -35 ? 'success' : 'warning'}
                 showIcon
-                message={`${t('record.test_result', {
+                title={`${t('record.test_result', {
                   noise: testStats.rmsDbfs.toFixed(1),
                   peak: toDbfs(testStats.peak),
                 })} · ${noiseVerdict}`}
@@ -620,7 +620,7 @@ export function RecordWizard({ open, initialVoice, onClose, onFinish }: RecordWi
 
           {/* 录音中最容易做偏的两件事：含糊、太轻，以及以为读错就废了。
               这里常驻提醒一次，比在设备页看过一遍规则管用 */}
-          <Alert type="info" showIcon message={t('record.goal_hint')} />
+          <Alert type="info" showIcon title={t('record.goal_hint')} />
 
           <div
             ref={linesBoxRef}
@@ -694,7 +694,7 @@ export function RecordWizard({ open, initialVoice, onClose, onFinish }: RecordWi
           </div>
 
           {allTracksDone && (
-            <Alert type="success" showIcon message={t('record.all_done')} />
+            <Alert type="success" showIcon title={t('record.all_done')} />
           )}
 
           <Divider style={{ margin: '4px 0' }} />
@@ -862,7 +862,7 @@ export function RecordWizard({ open, initialVoice, onClose, onFinish }: RecordWi
               key={verdict.text}
               type={verdict.ok ? 'success' : 'warning'}
               showIcon
-              message={verdict.text}
+              title={verdict.text}
             />
           ))}
 

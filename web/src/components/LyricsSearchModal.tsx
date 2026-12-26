@@ -85,7 +85,7 @@ export default function LyricsSearchModal({ audioPath, songName: defaultQuery, o
         onCancel={() => setOpen(false)}
         footer={null}
         width={520}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
           <Input

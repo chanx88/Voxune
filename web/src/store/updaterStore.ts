@@ -75,6 +75,10 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
   bootstrap: () => {
     if (bootstrapped) return
     bootstrapped = true
+    // 开发模式（`tauri dev`）下不自动检查更新：dev 版本号恒为 0.4.20，
+    // 且 updater 插件在 Rust 侧会直接把失败写进终端（ERROR 级别），
+    // 既干扰开发日志也没意义。手动点击更新入口仍可检查。
+    if (import.meta.env.DEV) return
     setTimeout(() => {
       void get().check(false)
     }, 3000)

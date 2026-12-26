@@ -351,6 +351,8 @@ async fn run_cover(
         .filter(|p| !p.is_empty())
         .map(str::to_string);
     let mut snapshot = serde_json::json!({
+        // 原曲路径：曲库统计「这首歌被翻唱过几次」时按它精确归属，避免同名歌互相串计数
+        "source_song": song_path,
         "model": request.model_name.trim(),
         "transpose": params.transpose,
         "f0_method": params.f0_method,

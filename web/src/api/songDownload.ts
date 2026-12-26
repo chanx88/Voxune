@@ -1,16 +1,19 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 
-/** 曲库在线搜索结果 */
+/** 在线歌曲来源：网易云 / 酷我 / 酷狗 */
+export type SongSource = 'netease' | 'kuwo' | 'kugou'
+
+/** 曲库在线搜索结果（只包含已确认可下载的歌曲） */
 export interface SongSearchItem {
-  id: number
+  /** 来源平台原始 id（网易云数字 id / 酷我 rid / 酷狗 FileHash）；与 source 一起唯一确定一首歌 */
+  id: string
+  source: SongSource | string
   name: string
   artist: string
   album: string
   /** 时长（毫秒） */
   duration_ms: number
-  /** 网易云付费标记：1 = VIP 专享 */
-  vip: boolean
   /** 是否已在本地曲库 */
   downloaded: boolean
   path?: string | null
@@ -19,7 +22,8 @@ export interface SongSearchItem {
 }
 
 export interface SongDownloadRequest {
-  song_id: number
+  source?: SongSource | string
+  song_id: string
   title: string
   artist?: string
   album?: string
@@ -31,7 +35,8 @@ export type DownloadTaskStatus = 'queued' | 'downloading' | 'matching_lyrics' | 
 /** 下载任务（与后端 `DownloadTaskInfo` 对应） */
 export interface DownloadTaskInfo {
   task_id: string
-  song_id: number
+  source: string
+  song_id: string
   title: string
   artist: string
   status: DownloadTaskStatus | string
@@ -59,7 +64,8 @@ export interface DownloadedSong {
   duration_secs?: number | null
   quality: string
   downloaded_at: number
-  song_id?: number | null
+  song_id?: string | null
+  source?: string | null
   cover_count: number
 }
 

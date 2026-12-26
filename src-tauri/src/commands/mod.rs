@@ -19,3 +19,4 @@ pub mod live;
 pub mod lyrics;
 pub mod record;
 pub mod song_download;
+pub mod song_sources;

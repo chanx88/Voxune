@@ -54,6 +54,16 @@ function qualityText(quality: string, fallback: string): string {
   return quality && quality.trim() ? quality : fallback
 }
 
+/** 在线歌曲来源的中文/英文名；未知来源原样展示 */
+function sourceLabel(source: string | null | undefined, t: (key: string) => string): string {
+  switch (source) {
+    case 'netease': return t('songs.source_netease')
+    case 'kuwo': return t('songs.source_kuwo')
+    case 'kugou': return t('songs.source_kugou')
+    default: return source || t('songs.detail_source_local')
+  }
+}
+
 /** 歌曲封面的首字方块（沿用播放器的首字封面思路，不依赖网络图片） */
 function CoverBadge({ title, size = 38 }: { title: string; size?: number }) {
   const ch = (title || '♪').trim().charAt(0) || '♪'
@@ -480,6 +490,7 @@ export default function SongsPage() {
 
   const handleDownload = async (item: SongSearchItem) => {
     const task = await startDownload({
+      source: item.source,
       song_id: item.id,
       title: item.name,
       artist: item.artist,
@@ -674,11 +685,7 @@ export default function SongsPage() {
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--color-text-primary)' }}>{item.name}</span>
-              {item.vip && (
-                <Tag color="gold" style={{ marginInlineEnd: 0, fontSize: 10 }}>
-                  {t('songs.vip')}
-                </Tag>
-              )}
+              <Tag style={{ marginInlineEnd: 0, fontSize: 10 }}>{sourceLabel(item.source, t)}</Tag>
             </div>
             <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)' }}>
               {item.artist || t('songs.unknown_artist')}
@@ -713,7 +720,10 @@ export default function SongsPage() {
       align: 'right',
       render: (_, item) => {
         const task = tasks.find(
-          (x) => x.song_id === item.id && ['queued', 'downloading', 'matching_lyrics'].includes(x.status),
+          (x) =>
+            x.song_id === item.id &&
+            x.source === item.source &&
+            ['queued', 'downloading', 'matching_lyrics'].includes(x.status),
         )
         if (task) {
           return (
@@ -746,7 +756,7 @@ export default function SongsPage() {
             icon={<CloudDownloadOutlined />}
             onClick={() => void handleDownload(item)}
           >
-            {t('songs.download_quality')}
+            {t('songs.download')}
           </Button>
         )
       },
@@ -980,7 +990,7 @@ export default function SongsPage() {
           ) : (
             <div className="ant-card" style={{ padding: 0, overflow: 'hidden' }}>
               <Table<SongSearchItem>
-                rowKey="id"
+                rowKey={(item) => `${item.source}:${item.id}`}
                 columns={searchColumns}
                 dataSource={searchResults}
                 pagination={false}
@@ -1065,7 +1075,7 @@ export default function SongsPage() {
                 <div style={{ display: 'flex', gap: 10 }}>
                   <span style={{ width: 84, flexShrink: 0, color: 'var(--color-text-tertiary)' }}>{t('songs.detail_source')}</span>
                   <span style={{ color: 'var(--color-text-secondary)' }}>
-                    {detail.song_id == null ? t('songs.detail_source_local') : t('songs.detail_source_online')}
+                    {detail.song_id == null ? t('songs.detail_source_local') : sourceLabel(detail.source, t)}
                   </span>
                 </div>
                 <div style={{ display: 'flex', gap: 10 }}>
